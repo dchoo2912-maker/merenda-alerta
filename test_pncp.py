@@ -48,6 +48,49 @@ class TextTests(unittest.TestCase):
         self.assertEqual(status("2027-01-01T09:00:00", situation="Revogada"), "closed")
         self.assertEqual(status("2027-01-01T09:00:00", situation="Suspensa"), "unclear")
 
+    def test_status_from_document(self):
+        pncp = "2026-12-23T09:00:00"
+
+        def status(found, deadline, record_deadline=pncp, read_deadline=pncp,
+                   situation="Divulgada no PNCP", now=NOW):
+            check = {"status": found, "status_reason": "from the document", "deadline": deadline,
+                     "pncp_deadline": read_deadline, "read_on": "2026-12-16"}
+            record = {"deadline": record_deadline, "published": "2026-12-01T10:00:00",
+                      "situation": situation}
+            return b.status_from_document(check, record, now)[0]
+        later = datetime(2027, 2, 1, tzinfo=b.BRASILIA)
+        # The document wins, even when PNCP shows a future deadline
+        self.assertEqual(status("closed", "2026-01-23 09:00"), "closed")
+        self.assertEqual(status("unclear", "not found"), "unclear")
+        # An open call closes when its deadline passes
+        self.assertEqual(status("open", "2026-12-16 12:01"), "open")
+        self.assertEqual(status("open", "2026-12-16 12:00"), "closed")
+        self.assertEqual(status("open", "2026-12-16 (time not found)"), "open")
+        self.assertEqual(status("open", "2026-12-15 (time not found)"), "closed")
+        # No date in the document: use PNCP's date
+        self.assertEqual(status("open", "not found"), "open")
+        self.assertEqual(status("open", "not found", now=later), "closed")
+        # No date anywhere: trust the reading for a while only
+        self.assertEqual(status("open", "not found", None, None), "open")
+        self.assertEqual(status("open", "not found", None, None, now=later), "unclear")
+        # News from PNCP
+        self.assertEqual(status("closed", "2026-01-23 09:00", "2027-03-01T09:00:00"), "unclear")
+        self.assertEqual(status("open", "2027-01-01 09:00", situation="Revogada"), "closed")
+        self.assertEqual(status("open", "2027-01-01 09:00", situation="Suspensa"), "unclear")
+
+    def test_document_status_survives_a_new_save(self):
+        folder = Path(tempfile.mkdtemp())
+        record = {"id": "A", "city_code": "1", "call_numbers": [], "deadline": "2026-12-23T09:00:00",
+                  "published": "2026-01-29T09:00:00", "situation": "Divulgada no PNCP"}
+        check = {"status": "closed", "status_reason": "from the document", "read_on": "2026-12-16",
+                 "deadline": "2026-01-23 09:00", "pncp_deadline": "2026-12-23T09:00:00"}
+        with mock.patch.multiple(b, OUTPUT_FILE=folder / "o.json", GAZETTE_FILE=folder / "g.json",
+                                 DOCUMENT_FILE=folder / "d.json"):
+            self.assertEqual(b.save_records({"A": record}, NOW)["A"]["status"], "open")
+            b.save_json(b.DOCUMENT_FILE, {"A": check})
+            b.save_records({"A": record}, NOW)
+            self.assertEqual(b.load_json(b.OUTPUT_FILE, {})["A"]["status"], "closed")
+
     def test_join_sources(self):
         def record(id_, number, links=()):
             return {"id": id_, "city_code": "1", "call_numbers": [number],
@@ -120,7 +163,7 @@ class FullRunTests(unittest.TestCase):
             return screen.getvalue().strip().splitlines()[-1]
 
         with mock.patch.multiple(b, OUTPUT_FILE=folder / "o.json", PROGRESS_FILE=folder / "p.json",
-                                 GAZETTE_FILE=folder / "g.json"), \
+                                 GAZETTE_FILE=folder / "g.json", DOCUMENT_FILE=folder / "d.json"), \
                 mock.patch.object(b.Client, "download", download), \
                 mock.patch.object(b.time, "sleep"), mock.patch.object(b.sys, "argv", ["x"]):
             self.assertIn("INCOMPLETE", run())

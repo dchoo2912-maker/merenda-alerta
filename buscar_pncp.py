@@ -50,6 +50,8 @@ MAX_RUN_SECONDS = 600         # total time limit; change it with --max-seconds
 
 DATA_FOLDER = Path(__file__).parent / "data"
 OUTPUT_FILE = DATA_FOLDER / "chamadas.json"
+DOCUMENT_FILE = DATA_FOLDER / "extracao.json"  # what we read in the official documents
+DAYS_TO_TRUST = 30  # for open calls with no closing date anywhere
 PROGRESS_FILE = DATA_FOLDER / "pncp_progress.json"
 GAZETTE_FILE = DATA_FOLDER / "chamadas_sp.json"  # made by buscar_chamadas.py
 
@@ -170,6 +172,30 @@ def find_status(deadline, published, situation, now):
     return "open", "deadline is in the future"
 
 
+def status_from_document(check, record, now):
+    """Return (status, reason) for a call whose official document was already read."""
+    # News from PNCP can be more recent than our reading, so it comes first
+    if re.search(r"revogad|anulad|cancelad|suspens", simple(record["situation"])):
+        return find_status(record["deadline"], record["published"], record["situation"], now)
+    if record["deadline"] != check["pncp_deadline"]:
+        return "unclear", "PNCP changed the deadline after we read the document: read it again"
+    if check["status"] != "open":
+        return check["status"], check["status_reason"]
+
+    # An open call closes when its deadline passes. The document's date is better than PNCP's
+    date = re.match(r"(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?", check["deadline"])
+    if date:
+        end = parse_time(f"{date.group(1)}T{date.group(2) or '23:59'}:00")
+    else:
+        end = parse_time(record["deadline"])
+    if end and end <= now:
+        return "closed", "deadline has passed"
+    # With no date at all, an old reading cannot be trusted forever
+    if end is None and now - parse_time(check["read_on"] + "T00:00:00") > timedelta(days=DAYS_TO_TRUST):
+        return "unclear", f"no closing date, and the document was read on {check['read_on']}: read it again"
+    return "open", check["status_reason"]
+
+
 # ---------- Building one record ----------
 def call_id(item_url):
     """'/compras/CNPJ/2026/68' becomes 'CNPJ/2026/68'."""
@@ -282,9 +308,14 @@ def join_sources(saved, gazettes):
 def save_records(saved, now):
     """Join the sources, calculate each status again and save everything."""
     records = join_sources(saved, gazette_calls())
-    for record in records.values():
-        record["status"], record["status_reason"] = find_status(
-            record["deadline"], record["published"], record["situation"], now)
+    checks = load_json(DOCUMENT_FILE, {})
+    for id_, record in records.items():
+        if id_ in checks:  # what the document says is better than PNCP's dates
+            record["document_check"] = checks[id_]
+            result = status_from_document(checks[id_], record, now)
+        else:
+            result = find_status(record["deadline"], record["published"], record["situation"], now)
+        record["status"], record["status_reason"] = result
     save_json(OUTPUT_FILE, records)
     return records
 
