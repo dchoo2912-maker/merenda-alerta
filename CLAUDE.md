@@ -85,6 +85,8 @@ What we learned (16 Dec 2026):
   status was stated in the document or only deduced.
 - A quote check proves the text exists, not that it was understood correctly. A person should still review it.
 - PNCP answers GitHub's computers, but drops many connections: so the job searches in rounds for up to 20 minutes.
+  If some searches still fail, it publishes what worked. It only fails if no search page worked, or if the code
+  crashes or a safety check stops it.
   With only 4 rounds, 1 of the first 2 complete tests failed.
 - New calls appear in PNCP's search before its details service knows them (error 404). The job tries again next day.
 - `data/` is not in git because it can contain personal data, such as people's names.

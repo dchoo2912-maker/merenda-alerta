@@ -43,13 +43,28 @@ jobs:
         run: |
           # PNCP drops many connections, so we pause and try again what is missing.
           # The last round starts before 1000 seconds and takes at most 280.
+          # How a round can end: 0 = complete, 2 = some pages worked, 3 = none worked yet,
+          # anything else = a crash or a safety check, so the job must stop.
           round=1
+          partial=no
           while [ "$SECONDS" -lt 1000 ]; do
             echo "===== Round $round ====="
-            python3 -u buscar_pncp.py --max-seconds 280 && exit 0
+            result=0
+            python3 -u buscar_pncp.py --max-seconds 280 || result=$?
+            case "$result" in
+              0) exit 0 ;;
+              2) partial=yes ;;
+              3) ;;
+              *) exit 1 ;;
+            esac
             round=$((round + 1))
             sleep 60
           done
+          if [ "$partial" = yes ]; then
+            echo "::warning::PNCP answered only part of the searches. Publishing what worked."
+            exit 0
+          fi
+          echo "::error::No search page worked."
           exit 1
 
       - name: Make the page

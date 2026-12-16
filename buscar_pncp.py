@@ -57,6 +57,9 @@ DAYS_TO_TRUST = 30  # for open calls with no closing date anywhere
 PROGRESS_FILE = DATA_FOLDER / "pncp_progress.json"
 GAZETTE_FILE = DATA_FOLDER / "chamadas_sp.json"  # made by buscar_chamadas.py
 
+# How a run ended. The daily job reads these numbers (1 is what Python uses for a crash)
+COMPLETE, PARTIAL, NOTHING = 0, 2, 3
+
 BRASILIA = timezone(timedelta(hours=-3))  # São Paulo time
 WARNING = "Confirme o prazo no documento oficial."
 
@@ -482,7 +485,7 @@ def publish(records, now):
 
 
 def main():
-    """Returns True only if everything was searched and the public file was saved."""
+    """Returns COMPLETE, PARTIAL (some search pages worked) or NOTHING (none worked)."""
     max_seconds = MAX_RUN_SECONDS
     if "--max-seconds" in sys.argv:
         max_seconds = int(sys.argv[sys.argv.index("--max-seconds") + 1])
@@ -502,13 +505,17 @@ def main():
     print_summary(records, progress)
 
     if skipped:
+        # Publish what worked. Calls we already knew stay in the list until their deadline
+        some_worked = bool(progress["pages_done"])
+        if some_worked:
+            publish(records, now)
         print(f"INCOMPLETE. Missing: {'; '.join(skipped)}. Run again to continue.")
-        return False
+        return PARTIAL if some_worked else NOTHING
     publish(records, now)
     PROGRESS_FILE.unlink(missing_ok=True)  # finished: next run starts again
     print("COMPLETE.")
-    return True
+    return COMPLETE
 
 
 if __name__ == "__main__":
-    sys.exit(0 if main() else 1)  # 1 tells the daily job that something failed
+    sys.exit(main())

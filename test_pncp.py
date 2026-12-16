@@ -162,6 +162,49 @@ class NewCallTests(unittest.TestCase):
         self.assertTrue(skipped)
 
 
+class PartialRunTests(unittest.TestCase):
+    """Two calls: one we already know, and a new one that the search can find."""
+    KNOWN, NEW = "00000000000009/2026/1", "00000000000009/2026/2"
+
+    def run_main(self, broken_phrases):
+        """Run everything with some searches failing. Returns (how it ended, public calls, file changed)."""
+        folder = Path(tempfile.mkdtemp())
+
+        def record(id_):
+            return {"id": id_, "city": "Cidade", "city_code": "3500001", "call_numbers": [], "products": [],
+                    "documents": [], "gazette_links": [], "published": "2026-12-01T09:00:00",
+                    "deadline": "2099-01-01T09:00:00", "situation": "Divulgada no PNCP",
+                    "pncp_link": f"https://pncp.gov.br/app/editais/{id_}"}
+
+        def search(client, phrase, page, status):
+            if phrase in broken_phrases:
+                raise b.SkipItem("connection reset")
+            return {"total": 1, "items": [{"item_url": f"/compras/{self.NEW}", "municipio_nome": "Cidade",
+                                           "codigo_ibge": "3500001", "title": "Edital", "ano": "2026",
+                                           "description": "Agricultura Familiar para o PNAE"}]}
+        with mock.patch.multiple(b, OUTPUT_FILE=folder / "o.json", PROGRESS_FILE=folder / "p.json",
+                                 GAZETTE_FILE=folder / "g.json", NOTES_FILE=folder / "n.json", search=search,
+                                 get_record=lambda client, id_, found: record(id_)), \
+                mock.patch.object(d, "PUBLIC_FILE", folder / "publico.json"), \
+                mock.patch.object(b.sys, "argv", ["x"]), contextlib.redirect_stdout(io.StringIO()):
+            d.save_public({self.KNOWN: dict(record(self.KNOWN), status="open")})
+            before = d.PUBLIC_FILE.read_text()
+            result = b.main()
+            return result, list(d.load_public()), d.PUBLIC_FILE.read_text() != before
+
+    def test_some_pages_worked_publishes_them(self):
+        # The new call is added and the known one is not lost
+        self.assertEqual(self.run_main(b.PHRASES[1:3]), (b.PARTIAL, [self.KNOWN, self.NEW], True))
+        # Even when the search has to stop before the details: the known call stays
+        self.assertEqual(self.run_main(b.PHRASES[1:]), (b.PARTIAL, [self.KNOWN], False))
+
+    def test_no_page_worked_is_a_failure(self):
+        self.assertEqual(self.run_main(b.PHRASES), (b.NOTHING, [self.KNOWN], False))
+
+    def test_everything_worked(self):
+        self.assertEqual(self.run_main([]), (b.COMPLETE, [self.KNOWN, self.NEW], True))
+
+
 class FullRunTests(unittest.TestCase):
     def test_skip_then_resume(self):
         folder = Path(tempfile.mkdtemp())
@@ -201,7 +244,7 @@ class FullRunTests(unittest.TestCase):
                 mock.patch.object(b.Client, "download", download), \
                 mock.patch.object(b.time, "sleep"), mock.patch.object(b.sys, "argv", ["x"]):
             self.assertIn("INCOMPLETE", run())
-            self.assertFalse(d.PUBLIC_FILE.exists())  # not finished, so nothing is published
+            self.assertEqual(list(d.load_public()), ["00000000000009/2026/1"])  # what worked is published
             self.assertEqual(list(b.load_json(b.OUTPUT_FILE, {})), ["00000000000009/2026/1"])
             broken.clear()
             self.assertEqual(run(), "COMPLETE.")
