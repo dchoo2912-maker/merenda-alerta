@@ -245,5 +245,16 @@
       "pncp_deadline": null,
       "read_on": "2026-12-16"
     }
+  },
+  "46439683000189/2026/156": {
+    "tipo": "prazo",
+    "produtos": "44 itens: banana nanica (12.320 kg), tomate (4.060 kg), banana prata (1.760 kg), morango e tangerina orgânicos (1.700 kg cada), manga, pitaya, verduras, legumes e outros",
+    "confira": "Veja quais itens precisam ser orgânicos e quais precisam vir higienizados e embalados. O envelope deve chegar ao Protocolo da prefeitura até as 9h30 do dia 14/01/2027. Os alimentos são entregues em um só endereço, no Centro da cidade, seguindo o calendário do edital.",
+    "document_check": {
+      "status": "open",
+      "deadline": "2027-01-14 09:30",
+      "pncp_deadline": "2027-01-14T09:30:00",
+      "read_on": "2026-12-16"
+    }
   }
 }
