@@ -29,6 +29,8 @@ Os resultados ficam em `data/chamadas_sp.json`. Se alguma página falhar, rode o
 cidades. Confira sempre o documento oficial. Os trechos salvos podem conter dados pessoais, como CPF: não os
 publique sem revisar.
 
+**Licença:** [MIT](LICENSE).
+
 ## English
 
 A free, open-source tool that helps family farmers in Brazil find public purchase calls for school-meal food
@@ -55,3 +57,5 @@ Results are saved in `data/chamadas_sp.json`. If some pages fail, run the script
 **Please note:** this project is at an early stage. Not every result is an open call, and the search does not
 cover every city. Always check the official document. Saved excerpts may contain personal data, such as CPF
 numbers: do not publish them without checking.
+
+**License:** [MIT](LICENSE).
