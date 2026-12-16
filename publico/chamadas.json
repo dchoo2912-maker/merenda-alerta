@@ -29,6 +29,16 @@
     "pncp_link": "https://pncp.gov.br/app/editais/46362927000172/2026/241",
     "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46362927000172/compras/2026/241/arquivos/10"
   },
+  "46439683000189/2026/156": {
+    "id": "46439683000189/2026/156",
+    "city": "Águas de Lindóia",
+    "city_code": "3500501",
+    "published": "2026-12-16T15:37:59",
+    "deadline": "2027-01-14T09:30:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46439683000189/2026/156",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46439683000189/compras/2026/156/arquivos/1"
+  },
   "46582185000190/2026/71": {
     "id": "46582185000190/2026/71",
     "city": "Jacupiranga",
