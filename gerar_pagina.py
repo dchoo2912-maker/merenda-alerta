@@ -41,6 +41,9 @@ def get_deadline(record, notes):
             return end, f"{end:%d/%m/%Y, às %H:%M}"
         return end, f"{end:%d/%m/%Y} (horário não informado no edital)"
     end = buscar_pncp.parse_time(record["deadline"])
+    if end and (end.hour, end.minute) == (0, 0):
+        # Midnight confuses people: "30/03 at 00:00" really means the end of 29/03
+        return end, f"até o fim do dia {end - timedelta(days=1):%d/%m/%Y} (segundo o PNCP)"
     if end:
         return end, f"{end:%d/%m/%Y, às %H:%M} (segundo o PNCP)"
     return None, notes.get("prazo", "Não encontramos a data final")
@@ -90,6 +93,8 @@ def make_page(records, all_notes, now):
 
     def closes_first(record):  # calls with no closing date go to the end
         end = get_deadline(record, {})[0]
+        if end is None:  # an estimated date ("ordem") only decides the position in the list
+            end = buscar_pncp.parse_time(all_notes.get(record["id"], {}).get("ordem", "") + "T00:00:00")
         return (end is None, end or now, record["city"], record["id"])
 
     cards = [make_card(r, all_notes.get(r["id"], NO_NOTES)) for r in sorted(open_calls, key=closes_first)]

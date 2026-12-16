@@ -36,6 +36,16 @@ class PageTests(unittest.TestCase):
         self.assertIn("horário não informado", page(call("A", document_check={"deadline": "2027-12-31 (time not found)"})))
         self.assertIn("segundo o PNCP", page(call("A", document_check={"deadline": "not found"})))
 
+    def test_midnight_is_shown_as_the_day_before(self):
+        self.assertIn("até o fim do dia 29/03/2027", page(call("A", "2027-03-30T00:00:00")))
+
+    def test_estimated_date_only_changes_the_position(self):
+        calls = [call("Longe", "2030-01-01T09:00:00"), call("Estimada", None)]
+        notes = {"Longe": NOTES, "Estimada": dict(NOTES, ordem="2027-11-04", prazo="cerca de novembro")}
+        result = g.make_page({c["id"]: c for c in calls}, notes, NOW)
+        self.assertLess(result.index("Cidade Estimada"), result.index("Cidade Longe"))
+        self.assertNotIn("04/11/2027", result)
+
     def test_call_without_end_is_hidden_after_30_days(self):
         result = page(call("A", None, document_check={"deadline": "not found", "read_on": "2026-12-16"}))
         self.assertIn('data-esconder="2027-01-15T00:00:00-03:00"', result)

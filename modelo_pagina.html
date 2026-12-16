@@ -20,6 +20,10 @@
   .suave, footer { color:var(--suave); font-size:1rem; }
   article { background:var(--cartao); border:1px solid var(--linha); border-radius:.6rem; padding:1.1rem; margin:0 0 1rem; }
   article.urgente { border:2px solid var(--urgente); }
+  .ajuda { background:var(--cartao); border:1px solid var(--linha); border-radius:.6rem; padding:.5rem 1.1rem 1rem; margin-top:1rem; }
+  .ajuda p { margin:.6rem 0 0; }
+  dl { margin:0; } dt { margin-top:.6rem; } dd { margin:.15rem 0 0; }
+  .fontes { font-size:.9rem; }
   h2 { font-size:1.4rem; line-height:1.25; margin:.5rem 0 .25rem; }
   .etiqueta { display:inline-block; border-radius:.3rem; padding:.15rem .55rem; font-size:.95rem; font-weight:600;
               background:var(--verde-claro); color:var(--verde); }
@@ -40,8 +44,22 @@
 <div class="aviso">Confirme sempre no documento oficial antes de se inscrever.</div>
 <header>
   <h1>Chamadas da merenda escolar abertas para a agricultura familiar</h1>
-  <p>Cidades do estado de São Paulo que estão comprando alimentos pelo PNAE. As que fecham primeiro aparecem no topo.</p>
-  <p class="suave">Lista conferida em {{ATUALIZADO}}. Ela ainda não é atualizada todos os dias e não cobre todas as cidades.</p>
+  <p>Estas cidades do estado de São Paulo estão comprando alimentos da agricultura familiar para a merenda, pelo
+  PNAE (Programa Nacional de Alimentação Escolar). As que fecham primeiro aparecem no topo.</p>
+  <p class="suave">Esta lista é atualizada manualmente e ainda não cobre todas as cidades. Última atualização: {{ATUALIZADO}}.</p>
+  <section class="ajuda">
+    <h2>Como ler esta página</h2>
+    <dl>
+      <dt><span class="etiqueta">Prazo único</span></dt>
+      <dd>Existe uma só data limite. Depois dela, não dá mais para se inscrever.</dd>
+      <dt><span class="etiqueta">Credenciamento - inscrições contínuas</span></dt>
+      <dd>Você pode se inscrever a qualquer momento, até a data final.</dd>
+      <dt><span class="etiqueta agora">Urgente</span></dt>
+      <dd>Faltam 7 dias ou menos para fechar.</dd>
+    </dl>
+    <p><strong>Edital</strong> é o documento oficial com todas as regras da compra.</p>
+    <p><strong>PNCP</strong> (Portal Nacional de Contratações Públicas) é o site do governo onde muitas cidades publicam seus editais.</p>
+  </section>
 </header>
 <main>
 {{CHAMADAS}}
@@ -49,7 +67,8 @@
 </main>
 <footer>
   <p>Merenda Alerta é um projeto gratuito e de código aberto. Não é um site do governo e não faz inscrições.
-  Fontes: PNCP e Querido Diário. <a href="https://github.com/dchoo2912-maker/merenda-alerta">Ver o projeto</a></p>
+  <a href="https://github.com/dchoo2912-maker/merenda-alerta">Ver o projeto</a></p>
+  <p class="fontes">Fontes: PNCP e diários oficiais das cidades, reunidos pelo projeto Querido Diário.</p>
 </footer>
 <script>
 // The page can be older than today, so the visitor's phone counts the days left

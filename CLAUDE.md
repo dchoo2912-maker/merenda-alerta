@@ -51,6 +51,8 @@ Done:
 - Public page: https://dchoo2912-maker.github.io/merenda-alerta/
   Run `python3 gerar_pagina.py`, then commit and push `docs/index.html`. GitHub Pages publishes the `docs/` folder.
   `avisos.json` has the texts we write for each call. Every new open call needs its texts there.
+  Write for farmers: simple Portuguese, explain acronyms, and no past dates that could look like deadlines.
+  Estimated dates must say they are estimated (field `prazo`). The field `ordem` only sets the position in the list.
   The page hides calls whose deadline has passed, but new calls only appear when we run the script again.
 - `test_pncp.py` and `test_pagina.py`: tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
