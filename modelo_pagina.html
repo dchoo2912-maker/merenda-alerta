@@ -27,6 +27,7 @@
   h2 { font-size:1.4rem; line-height:1.25; margin:.5rem 0 .25rem; }
   .etiqueta { display:inline-block; border-radius:.3rem; padding:.15rem .55rem; font-size:.95rem; font-weight:600;
               background:var(--verde-claro); color:var(--verde); }
+  .etiqueta.nova { background:var(--aviso); color:var(--aviso-texto); }
   .etiqueta.agora { background:var(--urgente); color:var(--cartao); }
   .prazo { font-weight:700; margin:0; }
   .urgente .falta { color:var(--urgente); }
@@ -46,7 +47,7 @@
   <h1>Chamadas da merenda escolar abertas para a agricultura familiar</h1>
   <p>Estas cidades do estado de São Paulo estão comprando alimentos da agricultura familiar para a merenda, pelo
   PNAE (Programa Nacional de Alimentação Escolar). As que fecham primeiro aparecem no topo.</p>
-  <p class="suave">Esta lista é atualizada manualmente e ainda não cobre todas as cidades. Última atualização: {{ATUALIZADO}}.</p>
+  <p class="suave">Esta lista é atualizada manualmente e ainda não cobre todas as cidades. Última mudança na lista: {{ATUALIZADO}}.</p>
   <section class="ajuda">
     <h2>Como ler esta página</h2>
     <dl>
@@ -56,6 +57,8 @@
       <dd>Você pode se inscrever a qualquer momento, até a data final.</dd>
       <dt><span class="etiqueta agora">Urgente</span></dt>
       <dd>Faltam 7 dias ou menos para fechar.</dd>
+      <dt><span class="etiqueta nova">Ainda não revisado</span></dt>
+      <dd>A chamada foi encontrada automaticamente. Ninguém leu o documento ainda, então confira tudo.</dd>
     </dl>
     <p><strong>Edital</strong> é o documento oficial com todas as regras da compra.</p>
     <p><strong>PNCP</strong> (Portal Nacional de Contratações Públicas) é o site do governo onde muitas cidades publicam seus editais.</p>

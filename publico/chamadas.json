@@ -1,0 +1,102 @@
+{
+  "46319000000150/2027/3": {
+    "id": "46319000000150/2027/3",
+    "city": "Guarulhos",
+    "city_code": "3518800",
+    "published": "2026-05-06T18:42:23",
+    "deadline": "2027-12-31T17:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46319000000150/2027/3",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46319000000150/compras/2027/3/arquivos/1"
+  },
+  "46319000000150/2027/4": {
+    "id": "46319000000150/2027/4",
+    "city": "Guarulhos",
+    "city_code": "3518800",
+    "published": "2026-05-20T18:11:54",
+    "deadline": "2027-12-31T17:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46319000000150/2027/4",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46319000000150/compras/2027/4/arquivos/1"
+  },
+  "46362927000172/2026/241": {
+    "id": "46362927000172/2026/241",
+    "city": "Brotas",
+    "city_code": "3507902",
+    "published": "2026-03-31T08:09:17",
+    "deadline": "2027-03-30T00:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46362927000172/2026/241",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46362927000172/compras/2026/241/arquivos/10"
+  },
+  "46582185000190/2026/71": {
+    "id": "46582185000190/2026/71",
+    "city": "Jacupiranga",
+    "city_code": "3524600",
+    "published": "2026-11-25T15:43:44",
+    "deadline": "2026-12-17T17:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46582185000190/2026/71",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46582185000190/compras/2026/71/arquivos/1"
+  },
+  "46585956000101/2025/32": {
+    "id": "46585956000101/2025/32",
+    "city": "Cananéia",
+    "city_code": "3509908",
+    "published": "2025-07-02T16:50:10",
+    "deadline": "2030-07-01T17:30:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46585956000101/2025/32",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46585956000101/compras/2025/32/arquivos/1"
+  },
+  "46634481000198/2026/138": {
+    "id": "46634481000198/2026/138",
+    "city": "Porto Feliz",
+    "city_code": "3540606",
+    "published": "2026-07-02T15:21:24",
+    "deadline": "2027-07-02T09:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46634481000198/2026/138",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46634481000198/compras/2026/138/arquivos/1"
+  },
+  "51455087000122/2026/157": {
+    "id": "51455087000122/2026/157",
+    "city": "Vargem Grande Paulista",
+    "city_code": "3556453",
+    "published": "2026-11-30T08:56:28",
+    "deadline": "2026-12-21T10:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/51455087000122/2026/157",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/51455087000122/compras/2026/157/arquivos/1"
+  },
+  "53310793000101/2026/68": {
+    "id": "53310793000101/2026/68",
+    "city": "Sagres",
+    "city_code": "3544707",
+    "published": "2026-12-15T15:10:15",
+    "deadline": "2027-01-11T09:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/53310793000101/2026/68",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/53310793000101/compras/2026/68/arquivos/1"
+  },
+  "67172437000183/2027/2": {
+    "id": "67172437000183/2027/2",
+    "city": "Holambra",
+    "city_code": "3519055",
+    "published": "2026-09-22T10:37:46",
+    "deadline": "2027-10-16T09:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/67172437000183/2027/2",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/67172437000183/compras/2027/2/arquivos/1"
+  },
+  "QD/3531803/24/2026": {
+    "id": "QD/3531803/24/2026",
+    "city": "Monte Mor",
+    "city_code": "3531803",
+    "published": "2026-11-05",
+    "deadline": null,
+    "situation": null,
+    "pncp_link": null,
+    "document_link": "https://data.queridodiario.ok.org.br/3531803/2026-11-05/a673aa802e38abf7698f76b5e19bc3dfda5bac4f.pdf"
+  }
+}

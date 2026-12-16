@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 import buscar_pncp as b
+import dados_publicos as d
 from limpeza import clean_text
 
 NOW = datetime(2026, 12, 16, 12, 0, tzinfo=b.BRASILIA)
@@ -42,7 +43,7 @@ class TextTests(unittest.TestCase):
             return b.find_status(deadline, published, situation, NOW)[0]
         self.assertEqual(status("2026-12-17T09:00:00"), "open")
         self.assertEqual(status("2026-12-16T11:59:00"), "closed")
-        self.assertEqual(status("2026-12-16T23:59:59"), "unclear")
+        self.assertEqual(status("2026-12-16T23:59:59"), "open")
         self.assertEqual(status(None), "unclear")
         self.assertEqual(status("2026-08-17T08:30:00"), "unclear")
         self.assertEqual(status("2027-01-01T09:00:00", situation="Revogada"), "closed")
@@ -53,11 +54,11 @@ class TextTests(unittest.TestCase):
 
         def status(found, deadline, record_deadline=pncp, read_deadline=pncp,
                    situation="Divulgada no PNCP", now=NOW):
-            check = {"status": found, "status_reason": "from the document", "deadline": deadline,
+            check = {"status": found, "deadline": deadline,
                      "pncp_deadline": read_deadline, "read_on": "2026-12-16"}
             record = {"deadline": record_deadline, "published": "2026-12-01T10:00:00",
                       "situation": situation}
-            return b.status_from_document(check, record, now)[0]
+            return b.call_status(check, record, now)[0]
         later = datetime(2027, 2, 1, tzinfo=b.BRASILIA)
         # The document wins, even when PNCP shows a future deadline
         self.assertEqual(status("closed", "2026-01-23 09:00"), "closed")
@@ -73,8 +74,8 @@ class TextTests(unittest.TestCase):
         # No date anywhere: trust the reading for a while only
         self.assertEqual(status("open", "not found", None, None), "open")
         self.assertEqual(status("open", "not found", None, None, now=later), "unclear")
-        # News from PNCP
-        self.assertEqual(status("closed", "2026-01-23 09:00", "2027-03-01T09:00:00"), "unclear")
+        # PNCP changed the deadline after our reading: use PNCP again
+        self.assertEqual(status("closed", "2026-01-23 09:00", "2027-03-01T09:00:00"), "open")
         self.assertEqual(status("open", "2027-01-01 09:00", situation="Revogada"), "closed")
         self.assertEqual(status("open", "2027-01-01 09:00", situation="Suspensa"), "unclear")
 
@@ -82,12 +83,12 @@ class TextTests(unittest.TestCase):
         folder = Path(tempfile.mkdtemp())
         record = {"id": "A", "city_code": "1", "call_numbers": [], "deadline": "2026-12-23T09:00:00",
                   "published": "2026-01-29T09:00:00", "situation": "Divulgada no PNCP"}
-        check = {"status": "closed", "status_reason": "from the document", "read_on": "2026-12-16",
+        check = {"status": "closed", "read_on": "2026-12-16",
                  "deadline": "2026-01-23 09:00", "pncp_deadline": "2026-12-23T09:00:00"}
         with mock.patch.multiple(b, OUTPUT_FILE=folder / "o.json", GAZETTE_FILE=folder / "g.json",
-                                 DOCUMENT_FILE=folder / "d.json"):
+                                 NOTES_FILE=folder / "n.json"):
             self.assertEqual(b.save_records({"A": record}, NOW)["A"]["status"], "open")
-            b.save_json(b.DOCUMENT_FILE, {"A": check})
+            b.save_json(b.NOTES_FILE, {"A": {"document_check": check}})
             b.save_records({"A": record}, NOW)
             self.assertEqual(b.load_json(b.OUTPUT_FILE, {})["A"]["status"], "closed")
 
@@ -139,8 +140,8 @@ class FullRunTests(unittest.TestCase):
             asked.append(url)
             if "/search/" in url:
                 def item(n):
-                    return {"item_url": f"/compras/9/2026/{n}", "municipio_nome": "Cidade",
-                            "codigo_ibge": "1", "title": f"Edital de Chamamento Público nº {n}/2026",
+                    return {"item_url": f"/compras/00000000000009/2026/{n}", "municipio_nome": "Cidade",
+                            "codigo_ibge": "3500001", "title": f"Edital de Chamamento Público nº {n}/2026",
                             "description": "Agricultura Familiar para o PNAE", "ano": "2026"}
                 return {"total": 2, "items": [item(1), item(2)]}
             number = url.split("/2026/")[1][0]
@@ -154,7 +155,7 @@ class FullRunTests(unittest.TestCase):
                 return [{"numeroItem": 1, "descricao": "Banana", "quantidade": 5}]
             return {"objetoCompra": "Agricultura familiar PNAE, CPF 123.456.789-00",
                     "dataEncerramentoProposta": "2099-01-01T09:00:00",
-                    "dataPublicacaoPncp": "2026-12-01T09:00:00", "situacaoCompraNome": "Divulgada"}
+                    "dataPublicacaoPncp": "2026-12-01T09:00:00", "situacaoCompraNome": "Divulgada no PNCP"}
 
         def run():
             asked.clear()
@@ -163,11 +164,13 @@ class FullRunTests(unittest.TestCase):
             return screen.getvalue().strip().splitlines()[-1]
 
         with mock.patch.multiple(b, OUTPUT_FILE=folder / "o.json", PROGRESS_FILE=folder / "p.json",
-                                 GAZETTE_FILE=folder / "g.json", DOCUMENT_FILE=folder / "d.json"), \
+                                 GAZETTE_FILE=folder / "g.json", NOTES_FILE=folder / "n.json"), \
+                mock.patch.object(d, "PUBLIC_FILE", folder / "publico.json"), \
                 mock.patch.object(b.Client, "download", download), \
                 mock.patch.object(b.time, "sleep"), mock.patch.object(b.sys, "argv", ["x"]):
             self.assertIn("INCOMPLETE", run())
-            self.assertEqual(list(b.load_json(b.OUTPUT_FILE, {})), ["9/2026/1"])
+            self.assertFalse(d.PUBLIC_FILE.exists())  # not finished, so nothing is published
+            self.assertEqual(list(b.load_json(b.OUTPUT_FILE, {})), ["00000000000009/2026/1"])
             broken.clear()
             self.assertEqual(run(), "COMPLETE.")
             self.assertTrue(asked and all("/2026/2" in url for url in asked))  # only call 2
@@ -176,6 +179,15 @@ class FullRunTests(unittest.TestCase):
             self.assertNotIn("123.456", text)
             self.assertNotIn("Ana Silva", text)
             self.assertFalse(b.PROGRESS_FILE.exists())
+            public = d.PUBLIC_FILE.read_text()
+            self.assertEqual(len(d.load_public()), 2)
+            for private in ("123.456", "Ana Silva", "Agricultura", "Banana"):
+                self.assertNotIn(private, public)
+
+            # The daily job starts without the private file. Same answers, same public file
+            b.OUTPUT_FILE.unlink()
+            self.assertEqual(run(), "COMPLETE.")
+            self.assertEqual(d.PUBLIC_FILE.read_text(), public)
 
 
 if __name__ == "__main__":

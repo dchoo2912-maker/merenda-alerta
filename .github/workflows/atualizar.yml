@@ -1,0 +1,98 @@
+# Daily job: looks for new calls on PNCP and updates the public page.
+# If any step fails, the next steps do not run, so the page stays as it is.
+name: Atualizar página
+
+on:
+  schedule:
+    - cron: "17 8 * * *"   # 08:17 in UTC = 05:17 in Brasília. GitHub can start it late.
+  workflow_dispatch:        # the "Run workflow" button, to run it by hand
+    inputs:
+      testar_falha:
+        description: "Fail on purpose, to test the warning"
+        type: boolean
+        default: false
+
+permissions: {}             # each job below asks only for what it needs
+
+concurrency:                # never two updates at the same time
+  group: atualizar
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write       # to commit the new page
+      pages: write          # to ask GitHub Pages to publish it
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: master
+
+      - name: Run all the tests
+        timeout-minutes: 2
+        run: python3 -m unittest
+
+      - name: Fail on purpose (only when testing the warning)
+        if: inputs.testar_falha
+        run: exit 1
+
+      - name: Search PNCP (tries once more, continuing from where it stopped)
+        timeout-minutes: 22
+        run: |
+          python3 buscar_pncp.py --max-seconds 600 && exit 0
+          sleep 60
+          python3 buscar_pncp.py --max-seconds 600
+
+      - name: Make the page
+        timeout-minutes: 1
+        run: python3 gerar_pagina.py
+
+      - name: Commit and publish, only if something changed
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publico/chamadas.json docs/index.html
+          last_commit_days=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          if ! git diff --cached --quiet; then
+            git commit -m "Daily update of the open calls"
+          elif [ "$last_commit_days" -ge 30 ]; then
+            # GitHub pauses daily jobs after 60 days without activity in the repository.
+            # An empty commit changes no file, but shows that the project is alive.
+            git commit --allow-empty -m "Keep the daily job active (no changes)"
+          else
+            echo "Nothing changed, so there is nothing to commit."
+            exit 0
+          fi
+          git push origin HEAD:master
+          # Commits made by a job may not publish the page by themselves, so we ask for it
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  avisar:
+    # Runs when the job above fails or runs out of time, and opens an issue for the owner
+    needs: atualizar
+    if: always() && needs.atualizar.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - name: Warn the owner with an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TITLE: "A atualização diária falhou"
+          RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          text="@$OWNER The daily update failed. The page was not changed. See what happened: $RUN_LINK"
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$text"
+          else
+            gh issue create --title "$TITLE" --body "$text" --assignee "$OWNER"
+          fi

@@ -4,7 +4,8 @@ federal purchasing portal, and joins them with our Querido Diário results.
 
 How to run:     python3 buscar_pncp.py
 Shorter run:    python3 buscar_pncp.py --max-seconds 50
-Result:         data/chamadas.json
+Result:         data/chamadas.json       everything, only on this computer
+                publico/chamadas.json    open calls, only what the page needs
 
 Progress is saved after every step. If it stops early, run it again to continue.
 
@@ -22,6 +23,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import dados_publicos
 from limpeza import clean_text
 
 # ---------- Settings (easy to change) ----------
@@ -50,7 +52,7 @@ MAX_RUN_SECONDS = 600         # total time limit; change it with --max-seconds
 
 DATA_FOLDER = Path(__file__).parent / "data"
 OUTPUT_FILE = DATA_FOLDER / "chamadas.json"
-DOCUMENT_FILE = DATA_FOLDER / "extracao.json"  # what we read in the official documents
+NOTES_FILE = Path(__file__).parent / "avisos.json"  # our texts and what we read in the documents
 DAYS_TO_TRUST = 30  # for open calls with no closing date anywhere
 PROGRESS_FILE = DATA_FOLDER / "pncp_progress.json"
 GAZETTE_FILE = DATA_FOLDER / "chamadas_sp.json"  # made by buscar_chamadas.py
@@ -168,19 +170,25 @@ def find_status(deadline, published, situation, now):
     if end <= now:
         return "closed", "deadline has passed"
     if end.date() == now.date() and (end.hour, end.minute) == (23, 59):
-        return "unclear", "ends today at 23:59, which may not be the real time"
+        return "open", "ends today at 23:59, but the real time can be earlier"
     return "open", "deadline is in the future"
 
 
-def status_from_document(check, record, now):
-    """Return (status, reason) for a call whose official document was already read."""
+def is_reviewed(check, record):
+    """True if the document was read and PNCP has not changed the deadline since then."""
+    return bool(check) and record["deadline"] == check["pncp_deadline"]
+
+
+def call_status(check, record, now):
+    """Return (status, reason). 'check' is what we read in the document, or None."""
+    from_pncp = find_status(record["deadline"], record["published"], record["situation"], now)
     # News from PNCP can be more recent than our reading, so it comes first
-    if re.search(r"revogad|anulad|cancelad|suspens", simple(record["situation"])):
-        return find_status(record["deadline"], record["published"], record["situation"], now)
-    if record["deadline"] != check["pncp_deadline"]:
-        return "unclear", "PNCP changed the deadline after we read the document: read it again"
+    stopped = re.search(r"revogad|anulad|cancelad|suspens", simple(record["situation"]))
+    if stopped or not is_reviewed(check, record):
+        return from_pncp
+    reason = f"from the document, read on {check['read_on']}"
     if check["status"] != "open":
-        return check["status"], check["status_reason"]
+        return check["status"], reason
 
     # An open call closes when its deadline passes. The document's date is better than PNCP's
     date = re.match(r"(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?", check["deadline"])
@@ -193,7 +201,13 @@ def status_from_document(check, record, now):
     # With no date at all, an old reading cannot be trusted forever
     if end is None and now - parse_time(check["read_on"] + "T00:00:00") > timedelta(days=DAYS_TO_TRUST):
         return "unclear", f"no closing date, and the document was read on {check['read_on']}: read it again"
-    return "open", check["status_reason"]
+    return "open", reason
+
+
+def load_checks():
+    """What we read in the documents, from avisos.json."""
+    notes = load_json(NOTES_FILE, {})
+    return {id_: n["document_check"] for id_, n in notes.items() if "document_check" in n}
 
 
 # ---------- Building one record ----------
@@ -307,15 +321,13 @@ def join_sources(saved, gazettes):
 
 def save_records(saved, now):
     """Join the sources, calculate each status again and save everything."""
-    records = join_sources(saved, gazette_calls())
-    checks = load_json(DOCUMENT_FILE, {})
+    gazettes = gazette_calls()
+    records = join_sources(saved, gazettes)
+    if not gazettes:  # the daily job has no gazette results: keep the calls we already know
+        records.update({id_: r for id_, r in saved.items() if id_.startswith("QD/")})
+    checks = load_checks()
     for id_, record in records.items():
-        if id_ in checks:  # what the document says is better than PNCP's dates
-            record["document_check"] = checks[id_]
-            result = status_from_document(checks[id_], record, now)
-        else:
-            result = find_status(record["deadline"], record["published"], record["situation"], now)
-        record["status"], record["status_reason"] = result
+        record["status"], record["status_reason"] = call_status(checks.get(id_), record, now)
     save_json(OUTPUT_FILE, records)
     return records
 
@@ -440,7 +452,20 @@ def print_summary(records, progress):
     print(WARNING)
 
 
+def publish(records, now):
+    """Save the public file, unless too many calls disappeared at once."""
+    checks = load_checks()
+    expected = [id_ for id_, r in dados_publicos.load_public().items()
+                if call_status(checks.get(id_), r, now)[0] == "open"]
+    still_open = [id_ for id_ in expected if id_ in records and records[id_]["status"] == "open"]
+    if len(still_open) < len(expected) / 2:
+        raise RuntimeError(f"Only {len(still_open)} of {len(expected)} calls are still open. "
+                           "PNCP may have a problem, so nothing was published.")
+    dados_publicos.save_public(records)
+
+
 def main():
+    """Returns True only if everything was searched and the public file was saved."""
     max_seconds = MAX_RUN_SECONDS
     if "--max-seconds" in sys.argv:
         max_seconds = int(sys.argv[sys.argv.index("--max-seconds") + 1])
@@ -452,17 +477,21 @@ def main():
     else:
         print("Continuing the last run.")
 
-    saved = load_json(OUTPUT_FILE, {})
+    # Start from the public file. Our private file, if it exists, has more details
+    saved = {id_: dados_publicos.from_public(r) for id_, r in dados_publicos.load_public().items()}
+    saved.update(load_json(OUTPUT_FILE, {}))
     skipped = run_steps(Client(max_seconds), progress, saved, now)
     records = save_records(saved, now)
     print_summary(records, progress)
 
     if skipped:
         print(f"INCOMPLETE. Missing: {'; '.join(skipped)}. Run again to continue.")
-    else:
-        PROGRESS_FILE.unlink(missing_ok=True)  # finished: next run starts again
-        print("COMPLETE.")
+        return False
+    publish(records, now)
+    PROGRESS_FILE.unlink(missing_ok=True)  # finished: next run starts again
+    print("COMPLETE.")
+    return True
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(0 if main() else 1)  # 1 tells the daily job that something failed

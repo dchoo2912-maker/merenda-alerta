@@ -2,7 +2,7 @@
 Makes the public web page (docs/index.html) with the open calls.
 
 How to run:  python3 gerar_pagina.py     (it does not use the internet)
-It reads:    data/chamadas.json     our results
+It reads:    publico/chamadas.json  the open calls (made by buscar_pncp.py)
              avisos.json            short texts about each call, written and reviewed by us
              modelo_pagina.html     the design of the page
 
@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import buscar_pncp
+import dados_publicos
 from limpeza import clean_text
 
 FOLDER = Path(__file__).parent
@@ -25,15 +26,19 @@ TEMPLATE_FILE = FOLDER / "modelo_pagina.html"
 PAGE_FILE = FOLDER / "docs" / "index.html"
 
 LABELS = {"credenciamento": "Credenciamento - inscrições contínuas", "prazo": "Prazo único"}
-OFFICIAL_SITES = ("https://pncp.gov.br/", "https://data.queridodiario.ok.org.br/")
 # Used when a new call is open but nobody has written its texts yet
 NO_NOTES = {"tipo": None, "produtos": "Veja a lista no documento oficial",
-            "confira": "Tudo: ainda não lemos o documento desta chamada."}
+            "confira": "Leia o documento oficial com atenção. Esta chamada foi encontrada automaticamente "
+                       "e ninguém leu o documento ainda."}
+NOT_REVIEWED = "Ainda não revisado — confira o documento oficial"
+DEADLINE_CHANGED = "O prazo mudou no PNCP depois que lemos o documento. Confira a nova data no documento oficial."
+DATE_IN_PAGE = r"(Última mudança na lista: )(\d{2}/\d{2}/\d{4})"
 
 
 def get_deadline(record, notes):
     """Return (date or None, text for the page)."""
-    from_document = record.get("document_check", {}).get("deadline", "")
+    check = notes.get("document_check")
+    from_document = check["deadline"] if buscar_pncp.is_reviewed(check, record) else ""
     found = re.match(r"(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?", from_document)
     if found:
         end = buscar_pncp.parse_time(f"{found.group(1)}T{found.group(2) or '23:59'}:00")
@@ -49,29 +54,25 @@ def get_deadline(record, notes):
     return None, notes.get("prazo", "Não encontramos a data final")
 
 
-def get_link(record):
-    """The official document. A corrected version ('retificado') comes first."""
-    documents = sorted(record["documents"], key=lambda d: "retificad" not in d["title"].lower())
-    if documents:
-        return documents[0]["link"]
-    return record["pncp_link"] or record["gazette_links"][0]
-
-
 def make_card(record, notes):
     """The HTML of one call. html.escape() stops data from becoming page code."""
+    check = notes.get("document_check")
+    reviewed = buscar_pncp.is_reviewed(check, record)
+    texts = {**NO_NOTES, **notes}
+    if check and not reviewed:
+        texts["confira"] = DEADLINE_CHANGED
     end, deadline = get_deadline(record, notes)
-    link = get_link(record)
-    links = [link] + ([record["pncp_link"]] if record["pncp_link"] else [])
-    if not all(address.startswith(OFFICIAL_SITES) for address in links):
-        raise ValueError(f"This link is not from an official source: {links}")
+    link = record["document_link"]
     e = html.escape
     end_data = f' data-fim="{end.isoformat()}"' if end else ""
-    read_on = buscar_pncp.parse_time(record.get("document_check", {}).get("read_on", "") + "T00:00:00")
-    if not end and read_on:  # no closing date: an old page must not show this call forever
+    if not end and reviewed:  # no closing date: an old page must not show this call forever
+        read_on = buscar_pncp.parse_time(check["read_on"] + "T00:00:00")
         hide_on = read_on + timedelta(days=buscar_pncp.DAYS_TO_TRUST)
         end_data = f' data-esconder="{hide_on.isoformat()}"'
-    label = LABELS.get(notes["tipo"])
+    label = LABELS.get(texts["tipo"])
     label = f'<span class="etiqueta">{label}</span>' if label else ""
+    if not reviewed:
+        label += f' <span class="etiqueta nova">{NOT_REVIEWED}</span>'
     portal = ""
     if record["pncp_link"] and record["pncp_link"] != link:
         portal = f'\n    <a class="portal" href="{e(record["pncp_link"])}">Ver no portal PNCP</a>'
@@ -80,26 +81,32 @@ def make_card(record, notes):
     <h2>{e(record["city"])}</h2>
     <p class="prazo">Prazo: {e(deadline)}<span class="falta"></span></p>
     <h3>Produtos</h3>
-    <p>{e(notes["produtos"])}</p>
+    <p>{e(texts["produtos"])}</p>
     <h3>Confira antes</h3>
-    <p>{e(notes["confira"])}</p>
+    <p>{e(texts["confira"])}</p>
     <a class="botao" href="{e(link)}">Abrir o documento oficial</a>{portal}
   </article>"""
 
 
-def make_page(records, all_notes, now):
-    """Return the whole page as text."""
-    open_calls = [r for r in records.values() if r["status"] == "open"]
+def make_page(records, all_notes, now, date):
+    """Return the whole page as text. 'date' is the last day the list changed."""
+    open_calls = []
+    for record in records.values():
+        dados_publicos.to_public(record)  # checks the format of every field again
+        check = all_notes.get(record["id"], {}).get("document_check")
+        if buscar_pncp.call_status(check, record, now)[0] == "open":
+            open_calls.append(record)
 
     def closes_first(record):  # calls with no closing date go to the end
-        end = get_deadline(record, {})[0]
+        notes = all_notes.get(record["id"], {})
+        end = get_deadline(record, notes)[0]
         if end is None:  # an estimated date ("ordem") only decides the position in the list
-            end = buscar_pncp.parse_time(all_notes.get(record["id"], {}).get("ordem", "") + "T00:00:00")
+            end = buscar_pncp.parse_time(notes.get("ordem", "") + "T00:00:00")
         return (end is None, end or now, record["city"], record["id"])
 
-    cards = [make_card(r, all_notes.get(r["id"], NO_NOTES)) for r in sorted(open_calls, key=closes_first)]
+    cards = [make_card(r, all_notes.get(r["id"], {})) for r in sorted(open_calls, key=closes_first)]
     page = TEMPLATE_FILE.read_text(encoding="utf-8")
-    page = page.replace("{{ATUALIZADO}}", f"{now:%d/%m/%Y}").replace("{{CHAMADAS}}", "\n".join(cards))
+    page = page.replace("{{ATUALIZADO}}", date).replace("{{CHAMADAS}}", "\n".join(cards))
 
     # Last check: take out the HTML tags and look for personal data in what people read
     text = html.unescape(re.sub(r"<style>.*?</style>|<script>.*?</script>|<[^>]+>", " ", page, flags=re.S))
@@ -109,18 +116,30 @@ def make_page(records, all_notes, now):
     return page
 
 
-def main():
-    now = datetime.now(buscar_pncp.BRASILIA)
-    # Calculate the statuses again, so calls that have closed leave the page
-    records = buscar_pncp.save_records(buscar_pncp.load_json(buscar_pncp.OUTPUT_FILE, {}), now)
-    notes = json.loads(NOTES_FILE.read_text(encoding="utf-8"))
-    page = make_page(records, notes, now)
+def update_page(records, notes, now):
+    """Save the page only if something changed. Returns True if it was saved."""
+    old_page = PAGE_FILE.read_text(encoding="utf-8") if PAGE_FILE.exists() else ""
+    old_date = re.search(DATE_IN_PAGE, old_page)
+    # Same date and same content: nothing new, so leave the file alone
+    if old_date and make_page(records, notes, now, old_date.group(2)) == old_page:
+        return False
+    page = make_page(records, notes, now, f"{now:%d/%m/%Y}")
     PAGE_FILE.parent.mkdir(exist_ok=True)
     PAGE_FILE.write_text(page, encoding="utf-8")
-    print(f"Saved {PAGE_FILE} with {page.count('<article')} open calls.")
+    return True
+
+
+def main():
+    now = datetime.now(buscar_pncp.BRASILIA)
+    records = dados_publicos.load_public()
+    if not records:
+        raise SystemExit("There are no calls in publico/chamadas.json. The page was not changed.")
+    notes = json.loads(NOTES_FILE.read_text(encoding="utf-8"))
+    changed = update_page(records, notes, now)
+    print("The page was updated." if changed else "Nothing changed, so the page stays the same.")
     for record in records.values():
-        if record["status"] == "open" and record["id"] not in notes:
-            print(f"  No texts yet in avisos.json: {record['city']} ({record['id']})")
+        if not buscar_pncp.is_reviewed(notes.get(record["id"], {}).get("document_check"), record):
+            print(f"  Not reviewed yet: {record['city']} ({record['id']})")
 
 
 if __name__ == "__main__":
