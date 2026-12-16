@@ -38,13 +38,17 @@ jobs:
         if: inputs.testar_falha
         run: exit 1
 
-      - name: Search PNCP (up to 4 rounds, each one continues from the last)
+      - name: Search PNCP (in rounds, each one continues from the last)
         timeout-minutes: 22
         run: |
-          for round in 1 2 3 4; do
+          # PNCP drops many connections, so we pause and try again what is missing.
+          # The last round starts before 1000 seconds and takes at most 280.
+          round=1
+          while [ "$SECONDS" -lt 1000 ]; do
             echo "===== Round $round ====="
             python3 -u buscar_pncp.py --max-seconds 280 && exit 0
-            if [ "$round" -lt 4 ]; then sleep 60; fi
+            round=$((round + 1))
+            sleep 60
           done
           exit 1
 
