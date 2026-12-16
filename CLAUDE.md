@@ -84,11 +84,13 @@ What we learned (16 Dec 2026):
 - A signed contract does not prove a call is closed, because some calls keep registering farmers. Save whether a
   status was stated in the document or only deduced.
 - A quote check proves the text exists, not that it was understood correctly. A person should still review it.
+- PNCP answers GitHub's computers, but drops many connections: the first good run needed 3 of its 4 rounds.
+- New calls appear in PNCP's search before its details service knows them (error 404). The job tries again next day.
 - `data/` is not in git because it can contain personal data, such as people's names.
 
 Next:
 1. Run `python3 buscar_chamadas.py` until it says "All pages downloaded", then `python3 buscar_pncp.py` again.
 2. Turn the document reading into a script (AI extraction with quote checks), and look for the full documents of
    the 5 calls that are still unclear and of Monte Mor.
-3. Run the search every day automatically.
+3. Read the calls marked "Ainda não revisado" and add them to `avisos.json`.
 4. Review for people's names before publishing any text on a website.
