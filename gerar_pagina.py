@@ -15,6 +15,7 @@ import json
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
+from urllib.parse import quote
 
 import buscar_pncp
 import dados_publicos
@@ -24,6 +25,9 @@ FOLDER = Path(__file__).parent
 NOTES_FILE = FOLDER / "avisos.json"
 TEMPLATE_FILE = FOLDER / "modelo_pagina.html"
 PAGE_FILE = FOLDER / "docs" / "index.html"
+
+PAGE_URL = "https://dchoo2912-maker.github.io/merenda-alerta/"
+CHANNEL_URL = "https://whatsapp.com/channel/0029VbENBpc0G0XYG9VaL33S"
 
 LABELS = {"credenciamento": "Credenciamento - inscrições contínuas", "prazo": "Prazo único"}
 # Used when a new call is open but nobody has written its texts yet
@@ -54,6 +58,32 @@ def get_deadline(record, notes):
     return None, notes.get("prazo", "Não encontramos a data final")
 
 
+def check_personal_data(text):
+    """Stop everything if the text has a CPF, email or phone number."""
+    text = " ".join(text.split())  # clean_text() also removes extra spaces, so do it first
+    if clean_text(text) != text:
+        raise ValueError("Found personal data in a public text. Nothing was saved.")
+
+
+def anchor(record):
+    """The name of a call inside the page, used at the end of its link."""
+    return "chamada-" + record["id"].replace("/", "-")
+
+
+def share_text(record, notes):
+    """The message that a visitor sends on WhatsApp. Stars make the text bold there."""
+    lines = [f"*Chamada da merenda escolar: {record['city']}*", "",
+             f"Produtos: {notes.get('produtos', 'veja a lista no documento oficial')}",
+             f"Prazo: {get_deadline(record, notes)[1]}", ""]
+    if not buscar_pncp.is_reviewed(notes.get("document_check"), record):
+        lines.append("Ainda não revisado: confira tudo no documento oficial.")
+    lines += ["Confirme no documento oficial antes de se inscrever.",
+              f"Veja mais: {PAGE_URL}#{anchor(record)}", "", f"Siga o canal: {CHANNEL_URL}"]
+    text = "\n".join(lines)
+    check_personal_data(text)
+    return text
+
+
 def make_card(record, notes):
     """The HTML of one call. html.escape() stops data from becoming page code."""
     check = notes.get("document_check")
@@ -76,7 +106,9 @@ def make_card(record, notes):
     portal = ""
     if record["pncp_link"] and record["pncp_link"] != link:
         portal = f'\n    <a class="portal" href="{e(record["pncp_link"])}">Ver no portal PNCP</a>'
-    return f"""  <article{end_data}>
+    # quote() turns accents, spaces and symbols into a format that works inside a link
+    share = "https://wa.me/?text=" + quote(share_text(record, notes), safe="")
+    return f"""  <article id="{anchor(record)}"{end_data}>
     <span class="etiqueta agora" hidden>Urgente</span> {label}
     <h2>{e(record["city"])}</h2>
     <p class="prazo">Prazo: {e(deadline)}<span class="falta"></span></p>
@@ -84,7 +116,8 @@ def make_card(record, notes):
     <p>{e(texts["produtos"])}</p>
     <h3>Confira antes</h3>
     <p>{e(texts["confira"])}</p>
-    <a class="botao" href="{e(link)}">Abrir o documento oficial</a>{portal}
+    <a class="botao" href="{e(link)}">Abrir o documento oficial</a>
+    <a class="botao compartilhar" href="{e(share)}">Compartilhar no WhatsApp</a>{portal}
   </article>"""
 
 
@@ -106,13 +139,11 @@ def make_page(records, all_notes, now, date):
 
     cards = [make_card(r, all_notes.get(r["id"], {})) for r in sorted(open_calls, key=closes_first)]
     page = TEMPLATE_FILE.read_text(encoding="utf-8")
-    page = page.replace("{{ATUALIZADO}}", date).replace("{{CHAMADAS}}", "\n".join(cards))
+    page = page.replace("{{ATUALIZADO}}", date).replace("{{CANAL}}", CHANNEL_URL).replace("{{CHAMADAS}}", "\n".join(cards))
 
     # Last check: take out the HTML tags and look for personal data in what people read
     text = html.unescape(re.sub(r"<style>.*?</style>|<script>.*?</script>|<[^>]+>", " ", page, flags=re.S))
-    text = " ".join(text.split())  # clean_text() also removes extra spaces, so do it first
-    if clean_text(text) != text:
-        raise ValueError("Found personal data in the page. Nothing was saved.")
+    check_personal_data(text)
     return page
 
 

@@ -23,7 +23,7 @@ Every day, automatically:
    plus a plain-Portuguese summary.
 4. Store everything in a database.
 5. Publish a simple free public website (one page per call, searchable by region/product/deadline) with alerts
-   by email and a Telegram bot.
+   by email and a WhatsApp channel.
 Possible extension: public accountability dashboard (which cities meet the 45% rule).
 
 ## Rules
@@ -55,10 +55,15 @@ Done:
   - `gerar_pagina.py`: makes `docs/index.html` from these two files and `modelo_pagina.html`.
   - Write for farmers: simple Portuguese, explain acronyms, and no past dates that could look like deadlines.
     Estimated dates must say they are estimated (field `prazo`). The field `ordem` only sets the position in the list.
+- WhatsApp (no Telegram: people in Brazil use WhatsApp). Channel: https://whatsapp.com/channel/0029VbENBpc0G0XYG9VaL33S
+  A person posts there by hand, because Channels have no official way to post automatically.
+  - Each card has a "Compartilhar no WhatsApp" link (`share_text` in `gerar_pagina.py`).
+  - `gerar_post.py` writes `publico/post_whatsapp.txt` when there are new calls, and the job opens an issue with it.
+  - Pushing a change in `avisos.json` updates the page, the post and the open issue, without searching PNCP.
 - Daily job: `.github/workflows/atualizar.yml`, about 05:17 in Brasília. It tests, searches PNCP, makes the page and
   commits only if something changed. If it fails, the page stays the same and it opens an issue.
   Run `git pull` before working, because the job also commits.
-- `test_pncp.py` and `test_pagina.py`: tests with fake data. Run `python3 -m unittest`.
+- `test_pncp.py`, `test_pagina.py` and `test_post.py`: tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
 
 What we learned (16 Dec 2026):

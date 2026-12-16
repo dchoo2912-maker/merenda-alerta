@@ -5,10 +5,17 @@ name: Atualizar página
 on:
   schedule:
     - cron: "17 8 * * *"   # 08:17 in UTC = 05:17 in Brasília. GitHub can start it late.
+  push:                     # when someone changes our texts, update the page and the post (no search)
+    branches: [master]
+    paths: [avisos.json]
   workflow_dispatch:        # the "Run workflow" button, to run it by hand
     inputs:
       testar_falha:
         description: "Fail on purpose, to test the warning"
+        type: boolean
+        default: false
+      testar_post:
+        description: "Open a test issue with the last WhatsApp post (no search)"
         type: boolean
         default: false
 
@@ -21,6 +28,8 @@ jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      post: ${{ steps.post.outputs.post }}   # new, changed or none
     permissions:
       contents: write       # to commit the new page
       pages: write          # to ask GitHub Pages to publish it
@@ -39,6 +48,7 @@ jobs:
         run: exit 1
 
       - name: Search PNCP (in rounds, each one continues from the last)
+        if: github.event_name != 'push' && !inputs.testar_post
         timeout-minutes: 22
         run: |
           # PNCP drops many connections, so we pause and try again what is missing.
@@ -71,6 +81,11 @@ jobs:
         timeout-minutes: 1
         run: python3 gerar_pagina.py
 
+      - name: Make the WhatsApp post
+        id: post
+        timeout-minutes: 1
+        run: python3 gerar_post.py
+
       - name: Commit and publish, only if something changed
         timeout-minutes: 2
         env:
@@ -78,7 +93,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publico/chamadas.json docs/index.html
+          git add publico docs/index.html
           last_commit_days=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
           if ! git diff --cached --quiet; then
             git commit -m "Daily update of the open calls"
@@ -93,6 +108,47 @@ jobs:
           git push origin HEAD:master
           # Commits made by a job may not publish the page by themselves, so we ask for it
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  divulgar:
+    # With new calls, opens an issue with the post ready to copy. If only our texts changed,
+    # it updates the text inside the last open issue. With nothing new, it does not run.
+    needs: atualizar
+    if: needs.atualizar.outputs.post == 'new' || needs.atualizar.outputs.post == 'changed' || inputs.testar_post
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Get the new post
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: master
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          POST: ${{ needs.atualizar.outputs.post }}
+          TEST: ${{ inputs.testar_post }}
+          TITLE: "Nova chamada: post para o canal do WhatsApp"
+        run: |
+          {
+            echo "@$OWNER Há novidade na lista. Leia o documento oficial antes de postar."
+            echo
+            echo "Copie o texto abaixo (botão no canto da caixa), cole no canal e feche esta issue."
+            echo
+            echo '```text'
+            cat publico/post_whatsapp.txt
+            echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          if [ "$TEST" = true ]; then
+            gh issue create --title "[TESTE] $TITLE" --body-file "$RUNNER_TEMP/issue.md" --assignee "$OWNER"
+          elif [ "$POST" = new ]; then
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md" --assignee "$OWNER"
+          else
+            number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+            if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"; fi
+          fi
 
   avisar:
     # Runs when the job above fails or runs out of time, and opens an issue for the owner
