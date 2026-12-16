@@ -39,24 +39,31 @@ individual farmers, city school-meal departments, journalists/researchers.
 ## Current step
 Step 2 of the roadmap: build the data core for São Paulo state (collect -> filter -> store).
 
-Done: `buscar_chamadas.py` searches Querido Diário for the last 60 days and saves city, date, excerpts and
-links to `data/chamadas_sp.json`. It saves after every page; run it again to get the pages that failed.
+Done:
+- `buscar_pncp.py` (main source): finds open PNAE calls on PNCP, the federal purchasing portal, with products,
+  deadline and documents. It joins them with the gazette results and marks each call open, closed or unclear.
+  Saves to `data/chamadas.json`.
+- `buscar_chamadas.py` (second source): searches Querido Diário gazettes. Saves to `data/chamadas_sp.json`.
+- `limpeza.py`: removes CPF, RG, emails and phones before saving. It cannot find people's names.
+- `test_pncp.py`: tests with fake data. Run `python3 -m unittest`.
+- Both searches save progress. If one stops early, run it again to continue.
 
 What we learned (16 Dec 2026):
-- The search API sometimes hangs or answers 503 (reason unknown: down or limiting us). Downloading gazette
-  files still worked. Every request needs a timeout, and no command should run longer than 60 seconds.
-- Cities use both "chamada pública" and "chamamento público". Searching only the first one missed real calls
-  (Monte Mor, Penápolis, Vera Cruz, Charqueada). Jaú uses "chamamento eletrônico", which we don't search yet.
-- Most results are not open calls: they are contracts, results of finished calls, or unrelated texts.
-- Coverage: 112 of 645 São Paulo cities are marked level "3" in the API, which seems to mean their gazettes are
-  collected. São Paulo city is not one of them.
-- Possible open call: Monte Mor, Chamamento Público 24/2026 (fruit and vegetables). The notice says registration
-  stays open for 12 months from Nov 2026. Confirm with the city before sharing:
-  https://data.queridodiario.ok.org.br/3531803/2026-11-05/a673aa802e38abf7698f76b5e19bc3dfda5bac4f.pdf
-- `data/` is not in git because some excerpts contain personal data (CPF numbers).
+- PNCP has a free public API with no login. The first run found 10 open calls in 9 cities, the same 10 found by hand.
+- PNCP's website search is not in the official documentation and often drops the connection. Going too fast gives
+  error 429. Every request needs a timeout, and no command should run longer than 60 seconds.
+- PNCP deadlines can be wrong (Martinópolis: 23:59 on the portal, 09:00 in the document). Always tell people to
+  check the official document.
+- Not every city publishes on PNCP. Monte Mor (Chamamento Público 24/2026, open for 12 months from Nov 2026
+  according to its gazette) was only found in Querido Diário.
+- Cities use both "chamada pública" and "chamamento público". Call numbers can differ between sources.
+- Querido Diário seems to cover 112 of the 645 São Paulo cities, and its API sometimes hangs or answers 503.
+- Gazette notices often have no deadline, so most gazette-only calls are "unclear", even if already finished.
+- `data/` is not in git because it can contain personal data, such as people's names.
 
 Next:
-1. Run `python3 buscar_chamadas.py` again until it says "All pages downloaded".
-2. Sort the results into open calls, finished calls and unrelated, and extract the deadlines.
-3. Hide CPF numbers before publishing any excerpt.
-4. Look for other sources for the cities that Querido Diário does not cover.
+1. Run `python3 buscar_chamadas.py` until it says "All pages downloaded", then `python3 buscar_pncp.py` again.
+2. Reduce the "unclear" group: use gazette words such as "homologação" and "extrato de contrato" as hints that a
+   call is finished, and read deadlines from the call documents.
+3. Run the search every day automatically.
+4. Review for people's names before publishing any text on a website.

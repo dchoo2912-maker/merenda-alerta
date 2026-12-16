@@ -22,6 +22,8 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+from limpeza import clean_text
+
 # ---------- Settings (easy to change) ----------
 API_URL = "https://api.queridodiario.org.br/gazettes"
 STATE = "SP"
@@ -97,8 +99,8 @@ def simplify(gazette):
         "city": gazette["territory_name"],
         "city_code": gazette["territory_id"],
         "date": gazette["date"],
-        # " ".join(text.split()) removes extra spaces and line breaks
-        "excerpts": [" ".join(text.split()) for text in gazette["excerpts"]],
+        # clean_text removes CPF numbers, emails, phones and extra spaces
+        "excerpts": [clean_text(text) for text in gazette["excerpts"]],
         "pdf_link": gazette["url"],
         "text_link": gazette["txt_url"],
     }
