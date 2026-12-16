@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/raw/
+.DS_Store
+
+# Search results: may contain personal data (CPF numbers)
+data/
