@@ -45,6 +45,9 @@ Done:
   Saves to `data/chamadas.json`.
 - `buscar_chamadas.py` (second source): searches Querido Diário gazettes. Saves to `data/chamadas_sp.json`.
 - `limpeza.py`: removes CPF, RG, emails and phones before saving. It cannot find people's names.
+- Document reading prototype: Claude read the documents of 25 calls by hand (there is no script for this yet).
+  Results are in `data/extracao.json`, with supporting quotes. `buscar_pncp.py` uses them for the status, closes
+  an open call when its deadline passes, and asks for a new reading if PNCP changes the deadline.
 - `test_pncp.py`: tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
 
@@ -59,11 +62,23 @@ What we learned (16 Dec 2026):
 - Cities use both "chamada pública" and "chamamento público". Call numbers can differ between sources.
 - Querido Diário seems to cover 112 of the 645 São Paulo cities, and its API sometimes hangs or answers 503.
 - Gazette notices often have no deadline, so most gazette-only calls are "unclear", even if already finished.
+- Reading documents (25 calls): full documents work well, gazette notices rarely have products, delivery place or
+  required documents. Only 7 of the 25 gave a deadline with date and time.
+- Tables can come out scrambled when a PDF becomes text (Salto, Santa Cruz das Palmeiras, Cananéia): names and
+  quantities get separated. Compare them with the PNCP product list, and look at the PDF when they disagree.
+- PNCP products can be wrong too: 25 Cananéia items had no real name, one Guarulhos quantity was zero, and Vargem
+  Grande Paulista's 2 products were split into 8 lines.
+- Some texts are ambiguous. Guarulhos accepts registration until 31/12/2027 but also mentions an "established day
+  and time" it never gives. Others say "open for 12 months" with no closing date. Never calculate or guess a
+  date: write "not found" and quote the text.
+- A signed contract does not prove a call is closed, because some calls keep registering farmers. Save whether a
+  status was stated in the document or only deduced.
+- A quote check proves the text exists, not that it was understood correctly. A person should still review it.
 - `data/` is not in git because it can contain personal data, such as people's names.
 
 Next:
 1. Run `python3 buscar_chamadas.py` until it says "All pages downloaded", then `python3 buscar_pncp.py` again.
-2. Reduce the "unclear" group: use gazette words such as "homologação" and "extrato de contrato" as hints that a
-   call is finished, and read deadlines from the call documents.
+2. Turn the document reading into a script (AI extraction with quote checks), and look for the full documents of
+   the 5 calls that are still unclear and of Monte Mor.
 3. Run the search every day automatically.
 4. Review for people's names before publishing any text on a website.
