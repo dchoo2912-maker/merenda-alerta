@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merenda Alerta: chamadas abertas em São Paulo</title>
+<meta name="description" content="Chamadas públicas da merenda escolar (PNAE) abertas para agricultores familiares no estado de São Paulo.">
+<style>
+  :root { --fundo:#f4f6f1; --cartao:#fff; --texto:#1d2a20; --suave:#4f5d52; --linha:#d3dacf;
+          --verde:#1f6b3a; --verde-claro:#e2f0e4; --urgente:#a82a12; --aviso:#ffe9a8; --aviso-texto:#3d2f00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo:#131a15; --cartao:#1d2620; --texto:#eaf0ea; --suave:#b0bdb2; --linha:#38453b;
+            --verde:#8fd6a4; --verde-claro:#24402c; --urgente:#ff9c85; --aviso:#4a3a08; --aviso-texto:#ffedb8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:1.125rem/1.5 system-ui,sans-serif; }
+  .aviso { background:var(--aviso); color:var(--aviso-texto); padding:.9rem 1rem; text-align:center; font-weight:700; }
+  header, main, footer { max-width:44rem; margin:0 auto; padding:1rem; }
+  h1 { font-size:1.75rem; line-height:1.2; margin:.75rem 0 .5rem; text-wrap:balance; }
+  header p { margin:.25rem 0; }
+  .suave, footer { color:var(--suave); font-size:1rem; }
+  article { background:var(--cartao); border:1px solid var(--linha); border-radius:.6rem; padding:1.1rem; margin:0 0 1rem; }
+  article.urgente { border:2px solid var(--urgente); }
+  h2 { font-size:1.4rem; line-height:1.25; margin:.5rem 0 .25rem; }
+  .etiqueta { display:inline-block; border-radius:.3rem; padding:.15rem .55rem; font-size:.95rem; font-weight:600;
+              background:var(--verde-claro); color:var(--verde); }
+  .etiqueta.agora { background:var(--urgente); color:var(--cartao); }
+  .prazo { font-weight:700; margin:0; }
+  .urgente .falta { color:var(--urgente); }
+  h3 { font-size:1rem; color:var(--suave); margin:.9rem 0 0; }
+  article p { margin:.1rem 0; }
+  .botao { display:block; margin-top:1.1rem; padding:.8rem 1rem; border-radius:.4rem; background:var(--verde);
+           color:var(--cartao); text-align:center; font-weight:700; }
+  .portal { display:inline-block; padding:.6rem 0 0; }
+  a { color:var(--verde); }
+  a:focus-visible { outline:3px solid var(--texto); outline-offset:3px; }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="aviso">Confirme sempre no documento oficial antes de se inscrever.</div>
+<header>
+  <h1>Chamadas da merenda escolar abertas para a agricultura familiar</h1>
+  <p>Cidades do estado de São Paulo que estão comprando alimentos pelo PNAE. As que fecham primeiro aparecem no topo.</p>
+  <p class="suave">Lista conferida em 16/12/2026. Ela ainda não é atualizada todos os dias e não cobre todas as cidades.</p>
+</header>
+<main>
+  <article data-fim="2026-12-17T17:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Prazo único</span>
+    <h2>Jacupiranga</h2>
+    <p class="prazo">Prazo: 17/12/2026, às 17:00<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>26 itens: bananas nanica e prata, tangerina ponkan, mandioca, feijão, ovos, mel, palmito, polpas de frutas e outros</p>
+    <h3>Confira antes</h3>
+    <p>As quantidades de cada produto: parte do edital é uma cópia digitalizada difícil de ler.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46582185000190/compras/2026/71/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46582185000190/2026/71">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2026-12-21T10:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Prazo único</span>
+    <h2>Vargem Grande Paulista</h2>
+    <p class="prazo">Prazo: 21/12/2026, às 10:00<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>Suco integral de uva e suco integral de maçã, em embalagem de 200 ml</p>
+    <h3>Confira antes</h3>
+    <p>O período de entrega: pelo edital, o contrato vai só até 31/12/2026.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/51455087000122/compras/2026/157/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/51455087000122/2026/157">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-01-11T09:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Prazo único</span>
+    <h2>Sagres</h2>
+    <p class="prazo">Prazo: 11/01/2027, às 09:00<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>71 itens: leite, banana, laranja, verduras, legumes, ovos, polpas de frutas, queijo e outros</p>
+    <h3>Confira antes</h3>
+    <p>As amostras têm outro prazo: até 19/01/2027, às 11h.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/53310793000101/compras/2026/68/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/53310793000101/2026/68">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-03-30T00:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Brotas</h2>
+    <p class="prazo">Prazo: 30/03/2027, às 00:00 (segundo o PNCP)<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>36 itens: banana, melancia, laranja, batata, tomate, cebola, verduras e outros</p>
+    <h3>Confira antes</h3>
+    <p>A data final: o edital fala em 12 meses a partir da publicação, sem dizer o dia. O PNCP marca 30/03/2027 à 0h, ou seja, o fim do dia 29/03.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46362927000172/compras/2026/241/arquivos/10">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46362927000172/2026/241">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-07-02T09:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Porto Feliz</h2>
+    <p class="prazo">Prazo: 02/07/2027, às 09:00 (segundo o PNCP)<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>25 itens: banana, melancia, tomate, laranja, mandioca, verduras, legumes e outros</p>
+    <h3>Confira antes</h3>
+    <p>A data final, porque o edital fala só em 12 meses, e quais produtos ainda estão disponíveis: a primeira análise foi em 22/07/2026.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46634481000198/compras/2026/138/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46634481000198/2026/138">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-10-16T09:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Holambra</h2>
+    <p class="prazo">Prazo: 16/10/2027, às 09:00<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>50 itens: laranja, banana, manga, mamão, batata, tomate, verduras, temperos e outros</p>
+    <h3>Confira antes</h3>
+    <p>Quais produtos ainda estão disponíveis: a primeira sessão foi marcada para 16/10/2026.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/67172437000183/compras/2027/2/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/67172437000183/2027/2">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-12-31T23:59:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Guarulhos</h2>
+    <p class="prazo">Prazo: 31/12/2027 (horário não informado no edital)<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>Leite aromatizado UHT com cacau (200 ml) e com café (1 litro)</p>
+    <h3>Confira antes</h3>
+    <p>A data limite para enviar os documentos: o edital fala em &quot;dia e horário estabelecido&quot;, mas não diz qual é.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46319000000150/compras/2027/3/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46319000000150/2027/3">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2027-12-31T23:59:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Guarulhos</h2>
+    <p class="prazo">Prazo: 31/12/2027 (horário não informado no edital)<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>Feijão carioca e feijão preto, tipo 1</p>
+    <h3>Confira antes</h3>
+    <p>A data limite para enviar os documentos: o edital fala em &quot;dia e horário estabelecido&quot;, mas não diz qual é.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46319000000150/compras/2027/4/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46319000000150/2027/4">Ver no portal PNCP</a>
+  </article>
+  <article data-fim="2030-07-01T17:30:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Cananéia</h2>
+    <p class="prazo">Prazo: 01/07/2030, às 17:30 (segundo o PNCP)<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>27 itens: bananas, alface, acelga, repolho, polpas de frutas, palmito pupunha, rosquinha e outros</p>
+    <h3>Confira antes</h3>
+    <p>As quantidades de cada produto e se há taxa para usar a plataforma BLL, onde é feita a inscrição.</p>
+    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46585956000101/compras/2025/32/arquivos/1">Abrir o documento oficial</a>
+    <a class="portal" href="https://pncp.gov.br/app/editais/46585956000101/2025/32">Ver no portal PNCP</a>
+  </article>
+  <article data-esconder="2027-01-15T00:00:00-03:00">
+    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Credenciamento - inscrições contínuas</span>
+    <h2>Monte Mor</h2>
+    <p class="prazo">Prazo: Aberta por 12 meses desde o início de novembro de 2026. O aviso não informa o dia final.<span class="falta"></span></p>
+    <h3>Produtos</h3>
+    <p>Hortifrúti (o aviso não traz a lista de produtos)</p>
+    <h3>Confira antes</h3>
+    <p>Produtos, quantidades, local de entrega e documentos: só encontramos o aviso no diário oficial. Peça o edital completo à prefeitura.</p>
+    <a class="botao" href="https://data.queridodiario.ok.org.br/3531803/2026-11-05/a673aa802e38abf7698f76b5e19bc3dfda5bac4f.pdf">Abrir o documento oficial</a>
+  </article>
+  <p id="vazio" hidden>Nenhuma chamada desta lista está aberta agora.</p>
+</main>
+<footer>
+  <p>Merenda Alerta é um projeto gratuito e de código aberto. Não é um site do governo e não faz inscrições.
+  Fontes: PNCP e Querido Diário. <a href="https://github.com/dchoo2912-maker/merenda-alerta">Ver o projeto</a></p>
+</footer>
+<script>
+// The page can be older than today, so the visitor's phone counts the days left
+// and hides the calls whose deadline has passed.
+const URGENT_DAYS = 7;
+const now = new Date();
+const day = d => Date.parse(d.toLocaleDateString("en-CA", {timeZone: "America/Sao_Paulo"}));
+for (const card of document.querySelectorAll("article[data-esconder]")) {
+  card.hidden = new Date(card.dataset.esconder) < now;  // no closing date, and we read it long ago
+}
+for (const card of document.querySelectorAll("article[data-fim]")) {
+  const end = new Date(card.dataset.fim);
+  const days = Math.round((day(end) - day(now)) / 86400000);
+  if (end <= now) { card.hidden = true; continue; }
+  if (days > URGENT_DAYS) continue;
+  card.classList.add("urgente");
+  card.querySelector(".agora").hidden = false;
+  card.querySelector(".falta").textContent =
+    days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
+}
+document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
+</script>
+</body>
+</html>

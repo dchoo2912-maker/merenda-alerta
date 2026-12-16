@@ -7,6 +7,8 @@
 Ferramenta gratuita e de código aberto que ajuda agricultores familiares a encontrar chamadas públicas de
 compra de alimentos para a merenda escolar (PNAE).
 
+**Veja as chamadas abertas:** https://dchoo2912-maker.github.io/merenda-alerta/
+
 **O problema:** cada cidade publica suas chamadas no próprio diário oficial ou site. Por isso, agricultores e
 cooperativas muitas vezes não ficam sabendo ou descobrem tarde demais.
 
@@ -35,6 +37,8 @@ publique sem revisar.
 
 A free, open-source tool that helps family farmers in Brazil find public purchase calls for school-meal food
 (PNAE, the national school-meal program).
+
+**See the open calls (in Portuguese):** https://dchoo2912-maker.github.io/merenda-alerta/
 
 **The problem:** each city publishes its calls in its own official gazette or website, so farmers and
 cooperatives often miss them or find out too late.

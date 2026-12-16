@@ -48,7 +48,11 @@ Done:
 - Document reading prototype: Claude read the documents of 25 calls by hand (there is no script for this yet).
   Results are in `data/extracao.json`, with supporting quotes. `buscar_pncp.py` uses them for the status, closes
   an open call when its deadline passes, and asks for a new reading if PNCP changes the deadline.
-- `test_pncp.py`: tests with fake data. Run `python3 -m unittest`.
+- Public page: https://dchoo2912-maker.github.io/merenda-alerta/
+  Run `python3 gerar_pagina.py`, then commit and push `docs/index.html`. GitHub Pages publishes the `docs/` folder.
+  `avisos.json` has the texts we write for each call. Every new open call needs its texts there.
+  The page hides calls whose deadline has passed, but new calls only appear when we run the script again.
+- `test_pncp.py` and `test_pagina.py`: tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
 
 What we learned (16 Dec 2026):

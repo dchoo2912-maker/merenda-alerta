@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merenda Alerta: chamadas abertas em São Paulo</title>
+<meta name="description" content="Chamadas públicas da merenda escolar (PNAE) abertas para agricultores familiares no estado de São Paulo.">
+<style>
+  :root { --fundo:#f4f6f1; --cartao:#fff; --texto:#1d2a20; --suave:#4f5d52; --linha:#d3dacf;
+          --verde:#1f6b3a; --verde-claro:#e2f0e4; --urgente:#a82a12; --aviso:#ffe9a8; --aviso-texto:#3d2f00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo:#131a15; --cartao:#1d2620; --texto:#eaf0ea; --suave:#b0bdb2; --linha:#38453b;
+            --verde:#8fd6a4; --verde-claro:#24402c; --urgente:#ff9c85; --aviso:#4a3a08; --aviso-texto:#ffedb8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:1.125rem/1.5 system-ui,sans-serif; }
+  .aviso { background:var(--aviso); color:var(--aviso-texto); padding:.9rem 1rem; text-align:center; font-weight:700; }
+  header, main, footer { max-width:44rem; margin:0 auto; padding:1rem; }
+  h1 { font-size:1.75rem; line-height:1.2; margin:.75rem 0 .5rem; text-wrap:balance; }
+  header p { margin:.25rem 0; }
+  .suave, footer { color:var(--suave); font-size:1rem; }
+  article { background:var(--cartao); border:1px solid var(--linha); border-radius:.6rem; padding:1.1rem; margin:0 0 1rem; }
+  article.urgente { border:2px solid var(--urgente); }
+  h2 { font-size:1.4rem; line-height:1.25; margin:.5rem 0 .25rem; }
+  .etiqueta { display:inline-block; border-radius:.3rem; padding:.15rem .55rem; font-size:.95rem; font-weight:600;
+              background:var(--verde-claro); color:var(--verde); }
+  .etiqueta.agora { background:var(--urgente); color:var(--cartao); }
+  .prazo { font-weight:700; margin:0; }
+  .urgente .falta { color:var(--urgente); }
+  h3 { font-size:1rem; color:var(--suave); margin:.9rem 0 0; }
+  article p { margin:.1rem 0; }
+  .botao { display:block; margin-top:1.1rem; padding:.8rem 1rem; border-radius:.4rem; background:var(--verde);
+           color:var(--cartao); text-align:center; font-weight:700; }
+  .portal { display:inline-block; padding:.6rem 0 0; }
+  a { color:var(--verde); }
+  a:focus-visible { outline:3px solid var(--texto); outline-offset:3px; }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="aviso">Confirme sempre no documento oficial antes de se inscrever.</div>
+<header>
+  <h1>Chamadas da merenda escolar abertas para a agricultura familiar</h1>
+  <p>Cidades do estado de São Paulo que estão comprando alimentos pelo PNAE. As que fecham primeiro aparecem no topo.</p>
+  <p class="suave">Lista conferida em {{ATUALIZADO}}. Ela ainda não é atualizada todos os dias e não cobre todas as cidades.</p>
+</header>
+<main>
+{{CHAMADAS}}
+  <p id="vazio" hidden>Nenhuma chamada desta lista está aberta agora.</p>
+</main>
+<footer>
+  <p>Merenda Alerta é um projeto gratuito e de código aberto. Não é um site do governo e não faz inscrições.
+  Fontes: PNCP e Querido Diário. <a href="https://github.com/dchoo2912-maker/merenda-alerta">Ver o projeto</a></p>
+</footer>
+<script>
+// The page can be older than today, so the visitor's phone counts the days left
+// and hides the calls whose deadline has passed.
+const URGENT_DAYS = 7;
+const now = new Date();
+const day = d => Date.parse(d.toLocaleDateString("en-CA", {timeZone: "America/Sao_Paulo"}));
+for (const card of document.querySelectorAll("article[data-esconder]")) {
+  card.hidden = new Date(card.dataset.esconder) < now;  // no closing date, and we read it long ago
+}
+for (const card of document.querySelectorAll("article[data-fim]")) {
+  const end = new Date(card.dataset.fim);
+  const days = Math.round((day(end) - day(now)) / 86400000);
+  if (end <= now) { card.hidden = true; continue; }
+  if (days > URGENT_DAYS) continue;
+  card.classList.add("urgente");
+  card.querySelector(".agora").hidden = false;
+  card.querySelector(".falta").textContent =
+    days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
+}
+document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
+</script>
+</body>
+</html>
