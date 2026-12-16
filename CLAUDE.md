@@ -46,14 +46,18 @@ Done:
 - `buscar_chamadas.py` (second source): searches Querido Diário gazettes. Saves to `data/chamadas_sp.json`.
 - `limpeza.py`: removes CPF, RG, emails and phones before saving. It cannot find people's names.
 - Document reading prototype: Claude read the documents of 25 calls by hand (there is no script for this yet).
-  Results are in `data/extracao.json`, with supporting quotes. `buscar_pncp.py` uses them for the status, closes
-  an open call when its deadline passes, and asks for a new reading if PNCP changes the deadline.
-- Public page: https://dchoo2912-maker.github.io/merenda-alerta/
-  Run `python3 gerar_pagina.py`, then commit and push `docs/index.html`. GitHub Pages publishes the `docs/` folder.
-  `avisos.json` has the texts we write for each call. Every new open call needs its texts there.
-  Write for farmers: simple Portuguese, explain acronyms, and no past dates that could look like deadlines.
-  Estimated dates must say they are estimated (field `prazo`). The field `ordem` only sets the position in the list.
-  The page hides calls whose deadline has passed, but new calls only appear when we run the script again.
+  Quotes and contacts are in `data/extracao.json` (private). What the scripts use is in `avisos.json`.
+- Public page: https://dchoo2912-maker.github.io/merenda-alerta/ (GitHub Pages publishes the `docs/` folder).
+  - `publico/chamadas.json`: the open calls, written only by `buscar_pncp.py`. `dados_publicos.py` has the list of
+    allowed fields and their formats. Never add free text from PNCP to it.
+  - `avisos.json`: written by people. It has our texts for farmers and `document_check` (what the document says and
+    when we read it). A call without it, or whose deadline changed on PNCP, is shown as "Ainda não revisado".
+  - `gerar_pagina.py`: makes `docs/index.html` from these two files and `modelo_pagina.html`.
+  - Write for farmers: simple Portuguese, explain acronyms, and no past dates that could look like deadlines.
+    Estimated dates must say they are estimated (field `prazo`). The field `ordem` only sets the position in the list.
+- Daily job: `.github/workflows/atualizar.yml`, about 05:17 in Brasília. It tests, searches PNCP, makes the page and
+  commits only if something changed. If it fails, the page stays the same and it opens an issue.
+  Run `git pull` before working, because the job also commits.
 - `test_pncp.py` and `test_pagina.py`: tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
 

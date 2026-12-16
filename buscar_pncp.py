@@ -65,6 +65,10 @@ class SkipItem(Exception):
     """One request failed too many times: skip it and go on."""
 
 
+class NotFound(SkipItem):
+    """PNCP answered that this address does not exist (error 404)."""
+
+
 class StopRun(Exception):
     """Time is over or PNCP is down: save and stop."""
 
@@ -110,6 +114,8 @@ class Client:
             except (OSError, ValueError) as error:  # includes timeouts and HTTP errors
                 problem = str(error)
                 print(f"    Try {attempt + 1} failed: {problem}")
+                if isinstance(error, urllib.error.HTTPError) and error.code == 404:
+                    raise NotFound(problem)  # asking again would give the same answer
                 busy = isinstance(error, urllib.error.HTTPError) and error.code == 429
                 if busy and attempt < RETRIES:
                     asked = error.headers.get("Retry-After", "") if error.headers else ""
@@ -358,6 +364,7 @@ def search(client, phrase, page, status):
 def run_steps(client, progress, saved, now):
     """Do everything that is still missing. Returns the skipped things."""
     skipped = []
+    not_ready = []
     in_a_row = 0
 
     def attempt(name, action):
@@ -424,13 +431,23 @@ def run_steps(client, progress, saved, now):
                 continue
 
             def one_call():
-                saved[id_] = get_record(client, id_, found)
+                try:
+                    saved[id_] = get_record(client, id_, found)
+                except NotFound:
+                    # A new call can take hours to appear in PNCP's details. The next run tries again
+                    print("    Not in PNCP's details yet.")
+                    not_ready.append(f"{found['city']} ({id_})")
+                    return
                 save_records(saved, now)
                 progress["details_done"].append(id_)
             attempt(f"Details of {found['city']} ({id_})", one_call)
     except StopRun as reason:
         print(f"Stopping: {reason}")
         skipped.append("the steps that are still missing")
+    if not_ready:
+        print(f"Waiting for PNCP: {', '.join(not_ready)}")
+        if not progress["details_done"]:  # not even one worked: the problem is not the calls
+            skipped.append("the details of all calls")
     return skipped
 
 
@@ -444,7 +461,7 @@ def print_summary(records, progress):
             deadline = (r["deadline"] or "unknown")[:16].replace("T", " ")
             print(f"{r['city']} {', '.join(r['call_numbers'])} | deadline: {deadline} | "
                   f"{len(r['products'])} products | {r['status_reason']}")
-            print(f"  {r['pncp_link'] or r['gazette_links'][0]}")
+            print(f"  {r['pncp_link'] or r.get('document_link') or r['gazette_links'][0]}")
     both = sum(1 for r in records.values() if r["pncp_link"] and r["gazette_links"])
     print(f"\nIn both PNCP and Querido Diário: {both}")
     ignored = [f"{x['city']} ({id_})" for id_, x in progress["not_school_meals"].items()]

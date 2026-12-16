@@ -38,12 +38,15 @@ jobs:
         if: inputs.testar_falha
         run: exit 1
 
-      - name: Search PNCP (tries once more, continuing from where it stopped)
+      - name: Search PNCP (up to 4 rounds, each one continues from the last)
         timeout-minutes: 22
         run: |
-          python3 buscar_pncp.py --max-seconds 600 && exit 0
-          sleep 60
-          python3 buscar_pncp.py --max-seconds 600
+          for round in 1 2 3 4; do
+            echo "===== Round $round ====="
+            python3 -u buscar_pncp.py --max-seconds 280 && exit 0
+            if [ "$round" -lt 4 ]; then sleep 60; fi
+          done
+          exit 1
 
       - name: Make the page
         timeout-minutes: 1

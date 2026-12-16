@@ -130,6 +130,38 @@ class RequestTests(unittest.TestCase):
         client.download.assert_not_called()
 
 
+    def test_not_found_is_not_repeated(self):
+        client = b.Client(1000)
+        client.download = mock.Mock(side_effect=urllib.error.HTTPError("u", 404, "not found", {}, None))
+        with self.assertRaises(b.NotFound):
+            client.get("u")
+        self.assertEqual(client.download.call_count, 1)
+
+
+class NewCallTests(unittest.TestCase):
+    def steps(self, missing):
+        """Run the steps with two known calls. 'missing' are the ones PNCP does not have yet."""
+        progress = dict(b.new_progress(NOW), searches_done=list(b.PHRASES),
+                        found={id_: {"city": id_} for id_ in ("1", "2")})
+
+        def get_record(client, id_, found):
+            if id_ in missing:
+                raise b.NotFound("404")
+            return {"id": id_}
+        with mock.patch.object(b, "get_record", get_record), mock.patch.object(b, "save_records"), \
+                mock.patch.object(b, "save_json"), mock.patch.object(b, "gazette_calls", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            saved = {}
+            return b.run_steps(None, progress, saved, NOW), list(saved)
+
+    def test_new_call_not_ready_does_not_stop_the_others(self):
+        self.assertEqual(self.steps({"1"}), ([], ["2"]))
+
+    def test_all_calls_missing_is_a_failure(self):
+        skipped, saved = self.steps({"1", "2"})
+        self.assertTrue(skipped)
+
+
 class FullRunTests(unittest.TestCase):
     def test_skip_then_resume(self):
         folder = Path(tempfile.mkdtemp())
@@ -184,7 +216,18 @@ class FullRunTests(unittest.TestCase):
             for private in ("123.456", "Ana Silva", "Agricultura", "Banana"):
                 self.assertNotIn(private, public)
 
-            # The daily job starts without the private file. Same answers, same public file
+            # The daily job starts without the private file. Same answers, same public file.
+            # A call that only exists in a gazette must stay there too
+            gazette = {"id": "QD/3500002/24/2026", "city": "Outra", "city_code": "3500002", "pncp_link": None,
+                       "published": "2026-12-01", "deadline": None, "situation": None, "status": "open",
+                       "document_link": "https://data.queridodiario.ok.org.br/3500002/2026-12-01/ab12.pdf"}
+            b.save_json(b.NOTES_FILE, {gazette["id"]: {"document_check": {
+                "status": "open", "deadline": "not found", "pncp_deadline": None,
+                "read_on": f"{datetime.now(b.BRASILIA):%Y-%m-%d}"}}})
+            d.save_public({**{i: dict(r, status="open") for i, r in d.load_public().items()},
+                           gazette["id"]: gazette})
+            public = d.PUBLIC_FILE.read_text()
+            self.assertIn("QD/3500002", public)
             b.OUTPUT_FILE.unlink()
             self.assertEqual(run(), "COMPLETE.")
             self.assertEqual(d.PUBLIC_FILE.read_text(), public)
