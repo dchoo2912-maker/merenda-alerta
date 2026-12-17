@@ -4,7 +4,10 @@ name: Atualizar página
 
 on:
   schedule:
-    - cron: "17 8 * * *"   # 08:17 in UTC = 05:17 in Brasília. GitHub can start it late.
+    # GitHub can start a scheduled job hours late (17/12/2026: 7 hours), so it runs twice a day.
+    # A second run with nothing new changes nothing and opens no issue.
+    - cron: "17 8 * * *"    # 08:17 in UTC = 05:17 in Brasília
+    - cron: "7 17 * * *"    # 17:07 in UTC = 14:07 in Brasília
   push:                     # when someone changes our texts, update the page and the post (no search)
     branches: [master]
     paths: [avisos.json]

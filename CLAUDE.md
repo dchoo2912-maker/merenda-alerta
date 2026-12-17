@@ -60,7 +60,7 @@ Done:
   - Each card has a "Compartilhar no WhatsApp" link (`share_text` in `gerar_pagina.py`).
   - `gerar_post.py` writes `publico/post_whatsapp.txt` when there are new calls, and the job opens an issue with it.
   - Pushing a change in `avisos.json` updates the page, the post and the open issue, without searching PNCP.
-- Daily job: `.github/workflows/atualizar.yml`, about 05:17 in Brasília. It tests, searches PNCP, makes the page and
+- Daily job: `.github/workflows/atualizar.yml`, about 05:17 and 14:07 in Brasília. It tests, searches PNCP, makes the page and
   commits only if something changed. If it fails, the page stays the same and it opens an issue.
   Run `git pull` before working, because the job also commits.
 - `test_pncp.py`, `test_pagina.py`, `test_post.py` and `test_navegador.py` (the page script in Chrome, only
@@ -95,6 +95,13 @@ What we learned (16 Dec 2026):
   crashes or a safety check stops it.
   With only 4 rounds, 1 of the first 2 complete tests failed.
 - New calls appear in PNCP's search before its details service knows them (error 404). The job tries again next day.
+- 17 Dec 2026: GitHub started the scheduled job 7 hours late. That is normal for GitHub, so the job now runs twice
+  a day.
+- The page's script hides closed calls in the visitor's browser and checks again every minute, so a closed call
+  disappears without waiting for the job. Without JavaScript, every call stays visible with its full deadline.
+- When a city publishes two similar calls (Águas de Lindóia 001 and 002/2026: municipal and state schools),
+  compare the documents word by word. Then read only what differs, and check numbers that look like small changes:
+  one date (14 to 15 January) was hidden among the quantities.
 - `data/` is not in git because it can contain personal data, such as people's names.
 
 Next:
