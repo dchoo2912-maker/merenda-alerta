@@ -81,23 +81,33 @@
 </footer>
 <script>
 // The page can be older than today, so the visitor's phone counts the days left
-// and hides the calls whose deadline has passed.
+// and hides the calls whose deadline has passed. It checks again every minute,
+// so a page left open also changes. Without JavaScript, the page still shows every
+// call with its deadline written in full.
 const URGENT_DAYS = 7;
-const now = new Date();
+function now() { return new Date(); }
 const day = d => Date.parse(d.toLocaleDateString("en-CA", {timeZone: "America/Sao_Paulo"}));
-for (const card of document.querySelectorAll("article[data-esconder]")) {
-  card.hidden = new Date(card.dataset.esconder) < now;  // no closing date, and we read it long ago
+
+function updateCalls() {
+  const moment = now();
+  for (const card of document.querySelectorAll("article[data-esconder]")) {
+    card.hidden = new Date(card.dataset.esconder) < moment;  // no closing date, and we read it long ago
+  }
+  for (const card of document.querySelectorAll("article[data-fim]")) {
+    const end = new Date(card.dataset.fim);
+    const days = Math.round((day(end) - day(moment)) / 86400000);
+    const urgent = end > moment && days <= URGENT_DAYS;
+    card.hidden = end <= moment;
+    card.classList.toggle("urgente", urgent);
+    card.querySelector(".agora").hidden = !urgent;
+    card.querySelector(".falta").textContent = !urgent ? "" :
+      days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
+  }
+  document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
 }
-for (const card of document.querySelectorAll("article[data-fim]")) {
-  const end = new Date(card.dataset.fim);
-  const days = Math.round((day(end) - day(now)) / 86400000);
-  if (end <= now) { card.hidden = true; continue; }
-  if (days > URGENT_DAYS) continue;
-  card.classList.add("urgente");
-  card.querySelector(".agora").hidden = false;
-  card.querySelector(".falta").textContent =
-    days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
-}
+updateCalls();
+setInterval(updateCalls, 60000);
+
 // A shared link opens the page at one call. If that call has closed, say so.
 function showSharedCall() {
   const name = location.hash.slice(1);
@@ -109,7 +119,6 @@ function showSharedCall() {
 }
 showSharedCall();
 addEventListener("hashchange", showSharedCall);
-document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
 </script>
 </body>
 </html>

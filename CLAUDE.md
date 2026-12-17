@@ -63,7 +63,8 @@ Done:
 - Daily job: `.github/workflows/atualizar.yml`, about 05:17 in Brasília. It tests, searches PNCP, makes the page and
   commits only if something changed. If it fails, the page stays the same and it opens an issue.
   Run `git pull` before working, because the job also commits.
-- `test_pncp.py`, `test_pagina.py` and `test_post.py`: tests with fake data. Run `python3 -m unittest`.
+- `test_pncp.py`, `test_pagina.py`, `test_post.py` and `test_navegador.py` (the page script in Chrome, only
+  on our computers): tests with fake data. Run `python3 -m unittest`.
 - Both searches save progress. If one stops early, run it again to continue.
 
 What we learned (16 Dec 2026):

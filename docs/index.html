@@ -71,18 +71,6 @@
 </header>
 <main>
   <p id="fechou" class="fechou" hidden>Esta chamada já fechou ou saiu da lista. Veja abaixo as que estão abertas.</p>
-  <article id="chamada-46582185000190-2026-71" data-fim="2026-12-17T17:00:00-03:00">
-    <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Prazo único</span>
-    <h2>Jacupiranga</h2>
-    <p class="prazo">Prazo: 17/12/2026, às 17:00<span class="falta"></span></p>
-    <h3>Produtos</h3>
-    <p>26 itens: bananas nanica e prata, tangerina ponkan, mandioca, feijão, ovos, mel, palmito, polpas de frutas e outros</p>
-    <h3>Confira antes</h3>
-    <p>Confira a quantidade de cada produto. Uma parte do edital está difícil de ler.</p>
-    <a class="botao" href="https://pncp.gov.br/api/pncp/v1/orgaos/46582185000190/compras/2026/71/arquivos/1">Abrir o documento oficial</a>
-    <a class="botao compartilhar" href="https://wa.me/?text=%2AChamada%20da%20merenda%20escolar%3A%20Jacupiranga%2A%0A%0AProdutos%3A%2026%20itens%3A%20bananas%20nanica%20e%20prata%2C%20tangerina%20ponkan%2C%20mandioca%2C%20feij%C3%A3o%2C%20ovos%2C%20mel%2C%20palmito%2C%20polpas%20de%20frutas%20e%20outros%0APrazo%3A%2017%2F12%2F2026%2C%20%C3%A0s%2017%3A00%0A%0AConfirme%20no%20documento%20oficial%20antes%20de%20se%20inscrever.%0AVeja%20mais%3A%20https%3A%2F%2Fdchoo2912-maker.github.io%2Fmerenda-alerta%2F%23chamada-46582185000190-2026-71%0A%0ASiga%20o%20canal%3A%20https%3A%2F%2Fwhatsapp.com%2Fchannel%2F0029VbENBpc0G0XYG9VaL33S">Compartilhar no WhatsApp</a>
-    <a class="portal" href="https://pncp.gov.br/app/editais/46582185000190/2026/71">Ver no portal PNCP</a>
-  </article>
   <article id="chamada-51455087000122-2026-157" data-fim="2026-12-21T10:00:00-03:00">
     <span class="etiqueta agora" hidden>Urgente</span> <span class="etiqueta">Prazo único</span>
     <h2>Vargem Grande Paulista</h2>
@@ -223,23 +211,33 @@
 </footer>
 <script>
 // The page can be older than today, so the visitor's phone counts the days left
-// and hides the calls whose deadline has passed.
+// and hides the calls whose deadline has passed. It checks again every minute,
+// so a page left open also changes. Without JavaScript, the page still shows every
+// call with its deadline written in full.
 const URGENT_DAYS = 7;
-const now = new Date();
+function now() { return new Date(); }
 const day = d => Date.parse(d.toLocaleDateString("en-CA", {timeZone: "America/Sao_Paulo"}));
-for (const card of document.querySelectorAll("article[data-esconder]")) {
-  card.hidden = new Date(card.dataset.esconder) < now;  // no closing date, and we read it long ago
+
+function updateCalls() {
+  const moment = now();
+  for (const card of document.querySelectorAll("article[data-esconder]")) {
+    card.hidden = new Date(card.dataset.esconder) < moment;  // no closing date, and we read it long ago
+  }
+  for (const card of document.querySelectorAll("article[data-fim]")) {
+    const end = new Date(card.dataset.fim);
+    const days = Math.round((day(end) - day(moment)) / 86400000);
+    const urgent = end > moment && days <= URGENT_DAYS;
+    card.hidden = end <= moment;
+    card.classList.toggle("urgente", urgent);
+    card.querySelector(".agora").hidden = !urgent;
+    card.querySelector(".falta").textContent = !urgent ? "" :
+      days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
+  }
+  document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
 }
-for (const card of document.querySelectorAll("article[data-fim]")) {
-  const end = new Date(card.dataset.fim);
-  const days = Math.round((day(end) - day(now)) / 86400000);
-  if (end <= now) { card.hidden = true; continue; }
-  if (days > URGENT_DAYS) continue;
-  card.classList.add("urgente");
-  card.querySelector(".agora").hidden = false;
-  card.querySelector(".falta").textContent =
-    days === 0 ? " – fecha hoje" : days === 1 ? " – fecha amanhã" : ` – faltam ${days} dias`;
-}
+updateCalls();
+setInterval(updateCalls, 60000);
+
 // A shared link opens the page at one call. If that call has closed, say so.
 function showSharedCall() {
   const name = location.hash.slice(1);
@@ -251,7 +249,6 @@ function showSharedCall() {
 }
 showSharedCall();
 addEventListener("hashchange", showSharedCall);
-document.getElementById("vazio").hidden = !!document.querySelector("article:not([hidden])");
 </script>
 </body>
 </html>
