@@ -49,16 +49,6 @@
     "pncp_link": "https://pncp.gov.br/app/editais/46439683000189/2026/157",
     "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46439683000189/compras/2026/157/arquivos/1"
   },
-  "46582185000190/2026/71": {
-    "id": "46582185000190/2026/71",
-    "city": "Jacupiranga",
-    "city_code": "3524600",
-    "published": "2026-11-25T15:43:44",
-    "deadline": "2026-12-17T17:00:00",
-    "situation": "Divulgada no PNCP",
-    "pncp_link": "https://pncp.gov.br/app/editais/46582185000190/2026/71",
-    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46582185000190/compras/2026/71/arquivos/1"
-  },
   "46585956000101/2025/32": {
     "id": "46585956000101/2025/32",
     "city": "Cananéia",
