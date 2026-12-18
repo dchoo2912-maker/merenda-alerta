@@ -1,9 +1,16 @@
-*Nova chamada da merenda escolar em São Paulo*
+*2 novas chamadas da merenda escolar em São Paulo*
 
-*Águas de Lindóia*
-Produtos: 44 itens para as escolas estaduais: banana nanica (2.240 kg), tomate (1.960 kg), morango e tangerina orgânicos (400 kg cada), manga, pitaya, verduras, legumes e outros
-Prazo: 15/01/2027, às 09:30
-https://dchoo2912-maker.github.io/merenda-alerta/#chamada-46439683000189-2026-157
+*Santa Cruz das Palmeiras*
+Produtos: veja a lista no documento oficial
+Prazo: 08/01/2027, às 09:00 (segundo o PNCP)
+Ainda não revisado: confira tudo no documento oficial.
+https://dchoo2912-maker.github.io/merenda-alerta/#chamada-46371654000122-2026-114
+
+*Mirassol*
+Produtos: veja a lista no documento oficial
+Prazo: 18/01/2027, às 09:00 (segundo o PNCP)
+Ainda não revisado: confira tudo no documento oficial.
+https://dchoo2912-maker.github.io/merenda-alerta/#chamada-46612032000149-2026-364
 
 Confirme sempre no documento oficial antes de se inscrever.
 Todas as chamadas abertas: https://dchoo2912-maker.github.io/merenda-alerta/
