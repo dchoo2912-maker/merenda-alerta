@@ -119,6 +119,16 @@
     "pncp_link": "https://pncp.gov.br/app/editais/46634481000198/2026/138",
     "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46634481000198/compras/2026/138/arquivos/1"
   },
+  "48344014000159/2026/188": {
+    "id": "48344014000159/2026/188",
+    "city": "Guaíra",
+    "city_code": "3517406",
+    "published": "2026-12-28T19:40:46",
+    "deadline": "2027-01-25T08:59:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/48344014000159/2026/188",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/48344014000159/compras/2026/188/arquivos/1"
+  },
   "53310793000101/2026/68": {
     "id": "53310793000101/2026/68",
     "city": "Sagres",
