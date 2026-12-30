@@ -1,10 +1,16 @@
-*Nova chamada da merenda escolar em São Paulo*
+*2 novas chamadas da merenda escolar em São Paulo*
 
-*Guaíra*
+*Sagres*
 Produtos: veja a lista no documento oficial
-Prazo: 25/01/2027, às 08:59 (segundo o PNCP)
+Prazo: 20/01/2027, às 09:00 (segundo o PNCP)
 Ainda não revisado: confira tudo no documento oficial.
-https://dchoo2912-maker.github.io/merenda-alerta/#chamada-48344014000159-2026-188
+https://dchoo2912-maker.github.io/merenda-alerta/#chamada-53310793000101-2026-71
+
+*Cabrália Paulista*
+Produtos: veja a lista no documento oficial
+Prazo: 21/01/2027, às 09:00 (segundo o PNCP)
+Ainda não revisado: confira tudo no documento oficial.
+https://dchoo2912-maker.github.io/merenda-alerta/#chamada-46137469000178-2026-72
 
 Confirme sempre no documento oficial antes de se inscrever.
 Todas as chamadas abertas: https://dchoo2912-maker.github.io/merenda-alerta/

@@ -19,6 +19,16 @@
     "pncp_link": "https://pncp.gov.br/app/editais/45131885000104/2026/535",
     "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/45131885000104/compras/2026/535/arquivos/1"
   },
+  "46137469000178/2026/72": {
+    "id": "46137469000178/2026/72",
+    "city": "Cabrália Paulista",
+    "city_code": "3508306",
+    "published": "2026-12-30T09:51:41",
+    "deadline": "2027-01-21T09:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/46137469000178/2026/72",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/46137469000178/compras/2026/72/arquivos/1"
+  },
   "46319000000150/2027/3": {
     "id": "46319000000150/2027/3",
     "city": "Guarulhos",
@@ -138,6 +148,16 @@
     "situation": "Divulgada no PNCP",
     "pncp_link": "https://pncp.gov.br/app/editais/53310793000101/2026/68",
     "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/53310793000101/compras/2026/68/arquivos/1"
+  },
+  "53310793000101/2026/71": {
+    "id": "53310793000101/2026/71",
+    "city": "Sagres",
+    "city_code": "3544707",
+    "published": "2026-12-30T09:24:42",
+    "deadline": "2027-01-20T09:00:00",
+    "situation": "Divulgada no PNCP",
+    "pncp_link": "https://pncp.gov.br/app/editais/53310793000101/2026/71",
+    "document_link": "https://pncp.gov.br/api/pncp/v1/orgaos/53310793000101/compras/2026/71/arquivos/1"
   },
   "67172437000183/2027/2": {
     "id": "67172437000183/2027/2",
